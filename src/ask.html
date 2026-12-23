@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhotoBridge Wifi – New photos on your iPhone</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:#141a33;
+  background:radial-gradient(120% 70% at 100% 0%,#dbeafe 0%,rgba(219,234,254,0) 60%),#f4f7fd;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+.top{display:flex;align-items:center;gap:10px;padding:16px 20px;font-weight:700;font-size:15px}
+.top img{width:28px;height:28px}
+.top span{margin-left:auto;font-weight:500;color:#6b7280;font-size:13px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 26px 24px}
+.dev{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:30px;padding:7px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(30,50,120,.08)}
+.dev i{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.15)}
+.num{font-size:84px;font-weight:800;letter-spacing:-3px;line-height:1;margin:26px 0 6px;background:linear-gradient(135deg,#2f5bea,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:22px;margin:0 0 6px;font-weight:700}
+p{margin:0;color:#6b7280;font-size:14px;line-height:1.5}
+.names{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 0;max-height:62px;overflow:hidden}
+.names span{background:#fff;border:1px solid #e4e9f5;border-radius:8px;padding:4px 8px;font-size:12px;color:#4a5170}
+.btns{display:flex;gap:10px;width:100%;margin-top:auto;padding-top:22px}
+button{flex:1;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;min-height:52px}
+.no{background:#e9edf5;color:#141a33}.no:hover{background:#dde3ee}
+.yes{background:#2f5bea;color:#fff;box-shadow:0 10px 24px rgba(47,91,234,.3)}.yes:hover{background:#2550d8}
+.timer{height:4px;border-radius:4px;background:#e4e9f5;width:100%;margin-top:14px;overflow:hidden}
+.timer i{display:block;height:100%;background:#2f5bea;width:100%;transition:width 1s linear}
+.small{font-size:12px;color:#9ca3af;margin-top:8px}
+.bar{height:12px;border-radius:10px;background:#e4e9f5;width:100%;overflow:hidden;margin:22px 0 10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f5bea,#22d3ee);border-radius:10px;transition:width .4s}
+.big-ok{width:84px;height:84px;border-radius:50%;background:#e8f7ee;display:grid;place-items:center;margin:28px auto 14px}
+.big-ok svg{width:44px;height:44px;stroke:#16a34a;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><img src="/icon.svg" alt="">PhotoBridge Wifi<span id="when">just now</span></div>
+<main>
+  <!-- question -->
+  <section id="qView" style="display:flex;flex-direction:column;align-items:center;width:100%;flex:1">
+    <div class="dev"><i></i><span id="devName">Your iPhone</span> is on your Wi‑Fi</div>
+    <div class="num" id="num">0</div>
+    <h1 id="qTitle">new photos and videos</h1>
+    <p>They are on your iPhone but not on this PC yet.<br>Copy them now?</p>
+    <div class="names" id="names"></div>
+    <div class="btns"><button class="no" id="noBtn">Not now</button><button class="yes" id="yesBtn">Copy</button></div>
+    <div class="timer"><i id="timer"></i></div>
+    <div class="small" id="timerTxt">Waiting for your answer…</div>
+  </section>
+  <!-- copying -->
+  <section id="cView" hidden style="width:100%;flex:1;display:flex;flex-direction:column">
+    <div class="num" id="cNum" style="margin-top:40px">0</div>
+    <h1 id="cTitle">Copying from your iPhone…</h1>
+    <div class="bar"><i id="cBar"></i></div>
+    <p id="cTxt">Keep your iPhone on the Wi‑Fi. It can stay locked in your pocket.</p>
+    <div class="btns"><button class="no" onclick="window.close()">Hide</button><button class="yes" id="openBtn">Open folder</button></div>
+  </section>
+  <!-- end -->
+  <section id="eView" hidden style="width:100%;flex:1;display:flex;flex-direction:column">
+    <div class="big-ok" id="eIcon"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg></div>
+    <h1 id="eTitle">Done</h1>
+    <p id="eTxt"></p>
+    <div class="btns"><button class="no" onclick="window.close()">Close</button><button class="yes" id="openBtn2">Open folder</button></div>
+  </section>
+</main>
+<script>
+const id = new URLSearchParams(location.search).get('id');
+const $ = (x) => document.getElementById(x);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: 'POST', headers: { 'X-PB': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const r = await fetch(path, opt); return r.json();
+}
+let A = null, answered = false, started = 0, closeTimer = null;
+const WAIT = 45;
+function show(v) { ['qView', 'cView', 'eView'].forEach(k => $(k).hidden = k !== v); }
+function end(title, txt, ok) {
+  show('eView'); $('eTitle').textContent = title; $('eTxt').textContent = txt;
+  $('eIcon').style.background = ok ? '#e8f7ee' : '#f1f5f9';
+  $('eIcon').querySelector('svg').style.stroke = ok ? '#16a34a' : '#94a3b8';
+}
+async function poll() {
+  try { A = await api('/pc/api/ask?id=' + encodeURIComponent(id)); } catch (e) { return setTimeout(poll, 1500); }
+  if (A.error) { end('Already answered', 'You can close this window.', false); return; }
+  $('devName').textContent = (!A.device || /Shortcuts/.test(A.device)) ? 'Your iPhone' : A.device;
+  if (A.decision === null) {
+    $('num').textContent = A.count;
+    $('qTitle').textContent = A.count === 1 ? 'new photo or video' : 'new photos and videos';
+    $('yesBtn').textContent = 'Copy ' + A.count;
+    $('names').innerHTML = A.sample.map(n => `<span>${esc(n)}</span>`).join('') + (A.count > A.sample.length ? `<span>+${A.count - A.sample.length} more</span>` : '');
+    const left = Math.max(0, WAIT - (Date.now() / 1000 - A.t));
+    $('timer').style.width = (left / WAIT * 100) + '%';
+    $('timerTxt').textContent = `Your iPhone waits ${Math.ceil(left)} more seconds for an answer.`;
+    show('qView');
+  } else if (A.decision === 'yes') {
+    if (!started) started = Date.now();
+    const done = A.copied + A.skipped;
+    show('cView');
+    $('cNum').textContent = `${done} / ${A.count}`;
+    $('cBar').style.width = (A.count ? done / A.count * 100 : 0) + '%';
+    if (done >= A.count) {
+      end('Done', `${A.copied} new ${A.copied === 1 ? 'item' : 'items'} copied to your PC` + (A.skipped ? `, ${A.skipped} were already there.` : '.'), true);
+      if (!closeTimer) closeTimer = setTimeout(() => window.close(), 15000);
+      return;
+    }
+    if (!A.busy && Date.now() - started > 30000) {
+      end(done ? 'Partly done' : 'Nothing arrived', done ? `${A.copied} copied. The rest will come next time your iPhone joins the Wi‑Fi.` : 'Your iPhone did not send the photos. Check the Shortcut setup on the iPhone.', !!done);
+      return;
+    }
+  } else if (A.decision === 'no') { end('Not now', 'Nothing was copied. PhotoBridge Wifi will ask again next time.', false); return; }
+  else if (A.decision === 'timeout') { end('No answer', 'The question timed out. PhotoBridge Wifi will ask again next time your iPhone joins the Wi‑Fi.', false); return; }
+  setTimeout(poll, 1000);
+}
+$('yesBtn').onclick = async () => { if (answered) return; answered = true; await api('/pc/api/ask', { id, yes: true }); poll(); };
+$('noBtn').onclick = async () => { if (answered) return; answered = true; await api('/pc/api/ask', { id, yes: false }); };
+const openFolder = () => api('/pc/api/open', { which: 'recv' });
+$('openBtn').onclick = openFolder; $('openBtn2').onclick = openFolder;
+poll();
+</script>
+</body>
+</html>

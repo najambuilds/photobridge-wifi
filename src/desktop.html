@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhotoBridge Wifi</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.png" type="image/png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#eef2f8;--card:#fff;--soft:#f5f7fb;--line:#e8ecf3;--text:#111827;--muted:#6b7280;--faint:#9ca3af;
+  --blue:#1f5fff;--blue-soft:#eaf1ff;--green:#16a34a;--orange:#f97316;--red:#ef4444;--ink:#111827;
+  --r:22px;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr) 360px;gap:22px;padding:22px;min-height:100vh}
+@media (max-width:1250px){.app{grid-template-columns:240px minmax(0,1fr)}.right{grid-column:2}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+/* ---------- sidebar ---------- */
+.side{display:flex;flex-direction:column;gap:22px;position:sticky;top:22px;height:calc(100vh - 44px)}
+.nav{padding:26px 18px;flex:1;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:11px;padding:0 6px 26px;font-size:18px;font-weight:650;white-space:nowrap;letter-spacing:-.01em}
+.logo .wf{color:var(--blue);font-weight:600}
+.logo .mark{width:44px;height:44px;border-radius:13px;background:var(--blue);display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(31,95,255,.35)}
+.logo .mark svg{width:24px;height:24px;stroke-width:2.2}
+.nav a{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:14px;color:#374151;text-decoration:none;font-size:15px;margin-bottom:4px;position:relative}
+.nav a:hover{background:var(--soft)}
+.nav a.on{background:var(--soft);color:var(--blue);font-weight:600}
+.nav a .count{margin-left:auto;background:var(--blue);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px}
+.nav .spacer{flex:1}
+.pcbox{padding:22px;text-align:center}
+.avatar{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,#dbe7ff,#eef4ff);display:grid;place-items:center;color:var(--blue);position:relative}
+.avatar svg{width:30px;height:30px}
+.avatar .dot{position:absolute;right:2px;bottom:4px;width:14px;height:14px;border-radius:50%;background:var(--green);border:3px solid #fff}
+.avatar .dot.off{background:var(--faint)}
+.pcname{font-weight:650;font-size:16px}
+.pcip{color:var(--muted);font-size:12.5px;margin-top:2px}
+.pcstat{margin:12px 0 14px;font-size:14px}
+.btn-ink{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;background:var(--ink);color:#fff;padding:12px 18px;font-weight:600;font-size:14.5px}
+.btn-ink:hover{background:#000}
+.btn-ink.sm{width:auto;padding:11px 20px}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#374151}
+.btn-ghost:hover{background:var(--soft)}
+.btn-blue{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--blue);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:#374151}
+.iconbtn:hover{background:var(--soft)}
+/* ---------- main ---------- */
+.main{display:flex;flex-direction:column;gap:22px;min-width:0}
+.panel{padding:28px}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px}
+.ph h2{margin:0;font-size:20px;font-weight:600}
+.ph .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--muted)}
+.pill .d{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.pill.on{background:#e8f7ee;color:var(--green)}.pill.on .d{background:var(--green);box-shadow:0 0 0 4px rgba(22,163,74,.15)}
+.pill.warn{background:#fff4e5;color:#b45309}.pill.warn .d{background:#f59e0b}
+.drop{border:2px dashed #6f9bff;background:var(--blue-soft);border-radius:18px;padding:44px 20px;text-align:center;color:#374151;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{background:#dde8ff;border-color:var(--blue)}
+.drop svg{width:44px;height:44px;stroke-width:1.5;color:#111827}
+.drop .t{font-size:17px;margin-top:10px}
+.drop .s{color:var(--muted);font-size:13px;margin-top:6px}
+.rows{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.row{display:flex;align-items:center;gap:16px;background:var(--soft);border-radius:16px;padding:12px 16px}
+.ft{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.3px;flex:none;overflow:hidden}
+.ft img{width:100%;height:100%;object-fit:cover}
+.ft.image{background:#e3edff;color:#2563eb}.ft.video{background:#ffedd5;color:#ea580c}.ft.file{background:#f3e8ff;color:#7c3aed}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{color:var(--muted);font-size:12.5px}
+.st{display:flex;align-items:center;gap:7px;font-size:14px;min-width:150px}
+.st.ok{color:var(--green)}.st.out{color:var(--blue)}.st.busy{color:#374151}.st.bad{color:var(--red)}
+.sz{color:var(--muted);min-width:70px;text-align:right}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid #d1d5db;border-top-color:var(--blue);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mini{height:5px;border-radius:5px;background:#dfe5ef;overflow:hidden;margin-top:6px;max-width:260px}
+.mini i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.pfoot{display:flex;align-items:center;justify-content:space-between;margin-top:22px;color:var(--muted)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.tool{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff;text-align:left;color:inherit}
+.tool:hover{border-color:#c9d7f5;background:#fbfcff}
+.tool .ti{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}
+.tool b{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.tool span{color:var(--muted);font-size:13px;line-height:1.4}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+/* grids */
+.gridp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.gp{background:var(--soft);border-radius:16px;overflow:hidden;cursor:pointer;border:0;padding:0;text-align:left;color:inherit}
+.gp:hover{box-shadow:0 0 0 2px var(--blue)}
+.gp .th{aspect-ratio:1;background:#e5e9f1;display:grid;place-items:center;position:relative}
+.gp .th img{width:100%;height:100%;object-fit:cover;display:block}
+.gp .th .vb{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 7px;border-radius:8px}
+.gp .th .ext{font-weight:800;color:#64748b}
+.gp .cap{padding:9px 11px}
+.gp .cap b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp .cap small{color:var(--muted);font-size:12px}
+.monthh{font-weight:650;margin:22px 0 12px;font-size:15px}
+/* ---------- right ---------- */
+.right{display:flex;flex-direction:column;gap:22px}
+.hero{border-radius:var(--r);padding:26px;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(120% 90% at 100% 0%,#6ec3ff 0%,rgba(110,195,255,0) 55%),linear-gradient(150deg,#2a55ff 0%,#2b3fd6 55%,#2236b8 100%)}
+.hero:after{content:"";position:absolute;inset:auto -60px -80px auto;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.07)}
+.tag{display:inline-block;background:#fff;color:#111827;border-radius:20px;font-size:12px;font-weight:600;padding:5px 12px}
+.hero h3{font-size:24px;margin:18px 0 6px;font-weight:650}
+.hero p{margin:0;opacity:.85;line-height:1.5;font-size:14px}
+.qrwrap{display:flex;gap:16px;align-items:center;margin-top:18px;position:relative;z-index:1}
+.qr{width:150px;height:150px;background:#fff;border-radius:16px;padding:8px;flex:none;display:grid;place-items:center}
+.qr img{width:100%;height:100%}
+.qrsteps{font-size:13px;line-height:1.7;opacity:.95}
+.qrsteps b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.2);font-size:11px;margin-right:6px}
+.btn-white{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;border:0;background:#fff;color:#111827;border-radius:12px;padding:12px;font-weight:600;position:relative;z-index:1}
+.linkrow{margin-top:12px;font-size:12px;opacity:.8;word-break:break-all;position:relative;z-index:1}
+.hist{padding:24px}
+.hist h3{margin:0 0 16px;font-size:19px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.hist h3 a{font-size:13px;color:var(--blue);text-decoration:none;font-weight:600;cursor:pointer}
+.hl{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.hi{display:flex;align-items:center;gap:13px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.hi:last-child{border-bottom:0}
+.hi .nm{flex:1;min-width:0}
+.hi .nm b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi .nm small{color:var(--muted);font-size:12.5px}
+.hi .dirb{font-size:11px;font-weight:700;border-radius:8px;padding:3px 8px}
+.dirb.in{background:#e8f7ee;color:var(--green)}.dirb.out{background:var(--blue-soft);color:var(--blue)}
+.statrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat{background:var(--soft);border-radius:16px;padding:14px}
+.stat small{color:var(--muted);font-size:12px}
+.stat b{display:block;font-size:22px;font-weight:650;margin-top:2px}
+/* settings */
+.setrow{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow .tx{flex:1;min-width:0}
+.setrow .tx b{display:block;font-weight:600;font-size:15px}
+.setrow .tx small{color:var(--muted);font-size:13px;display:block;margin-top:3px;overflow-wrap:anywhere}
+.sw{width:48px;height:28px;border-radius:20px;background:#d1d5db;border:0;position:relative;flex:none;transition:.2s}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--blue)}.sw.on:after{left:23px}
+.tabs{display:flex;gap:6px;background:var(--soft);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* usb modal + toast */
+.usbbox{margin-top:16px;background:rgba(255,255,255,.14);border-radius:14px;padding:14px;position:relative;z-index:1}
+.usbbox .bar{height:7px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden;margin:8px 0 6px}
+.usbbox .bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:80vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.banner{display:flex;gap:12px;align-items:center;background:#fff4e5;color:#92400e;border-radius:16px;padding:14px 18px;font-size:14px}
+.view{display:none}.view.on{display:flex;flex-direction:column;gap:22px}
+.help li{margin-bottom:10px;line-height:1.55}
+.help b{color:var(--text)}
+
+.about-hero{height:150px;border-radius:var(--r) var(--r) 0 0;background:radial-gradient(120% 140% at 100% 0%,#6ec3ff 0%,rgba(110,195,255,0) 55%),linear-gradient(150deg,#2a55ff,#2236b8);position:relative}
+.about-body{padding:0 36px 34px;position:relative}
+.about-av{width:116px;height:116px;border-radius:50%;background:linear-gradient(135deg,#1f5fff,#38bdf8);color:#fff;font-size:40px;font-weight:700;display:grid;place-items:center;border:6px solid #fff;margin-top:-58px;box-shadow:0 10px 24px rgba(31,95,255,.25)}
+.about-name{font-size:28px;font-weight:700;margin:14px 0 2px}
+.about-role{color:var(--blue);font-weight:600;font-size:15px}
+.about-p{color:#374151;font-size:15.5px;line-height:1.7;max-width:720px;margin:18px 0 26px}
+.contacts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:1250px){.contacts{grid-template-columns:1fr}}
+.ct{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:18px;padding:16px;text-decoration:none;color:inherit;background:#fff;min-width:0}
+.ct:hover{border-color:#c9d7f5;background:#fbfcff}
+.ct .ti{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none}
+.ct b{display:block;font-size:15px;font-weight:600}
+.ct small{color:var(--muted);font-size:12.5px;display:block;overflow-wrap:anywhere}
+.ct .tx{min-width:0}
+.appinfo{display:flex;align-items:center;gap:16px}
+.appinfo .mark{width:52px;height:52px;border-radius:15px;background:var(--blue);display:grid;place-items:center;color:#fff;flex:none}
+.appinfo .mark svg{width:28px;height:28px;stroke-width:2.2}
+
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:1250px){.feat{grid-template-columns:1fr 1fr}}
+.fe{background:var(--soft);border-radius:18px;padding:18px}
+.fe .ti{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+.fe b{display:block;font-size:16px;margin-bottom:6px}
+.fe span:last-child{color:var(--muted);font-size:13.5px;line-height:1.5}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding:0 0 22px 62px;counter-increment:st}
+.steps li:before{content:counter(st);position:absolute;left:0;top:-2px;width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;font-size:16px}
+.steps li:after{content:"";position:absolute;left:19px;top:42px;bottom:2px;width:2px;background:var(--line)}
+.steps li:last-child{padding-bottom:0}.steps li:last-child:after{display:none}
+.steps b{display:block;font-size:15.5px;margin-bottom:3px}
+.steps span{color:var(--muted);font-size:14px;line-height:1.5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <nav class="card nav">
+      <div class="logo"><img src="/icon.svg" alt="" style="width:46px;height:46px;filter:drop-shadow(0 6px 12px rgba(31,95,255,.3))"><span>PhotoBridge <span class="wf">Wifi</span></span></div>
+      <a href="#home" data-v="home" class="on"><span data-i="grid"></span>Home</a>
+      <a href="#received" data-v="received"><span data-i="down"></span>From iPhone</a>
+      <a href="#shared" data-v="shared"><span data-i="up"></span>To iPhone</a>
+      <a href="#history" data-v="history"><span data-i="clock"></span>History</a>
+      <a href="#settings" data-v="settings"><span data-i="gear"></span>Settings</a>
+      <a href="#about" data-v="about"><span data-i="info"></span>About</a>
+      <a href="#contact" data-v="contact"><span data-i="user"></span>Contact</a>
+      <div class="spacer"></div>
+      <a href="#" id="quitLink"><span data-i="power"></span>Quit PhotoBridge Wifi</a>
+    </nav>
+    <div class="card pcbox">
+      <div class="avatar"><span data-i="monitor"></span><i class="dot" id="pcDot"></i></div>
+      <div class="pcname" id="pcName">This PC</div>
+      <div class="pcip" id="pcIp">…</div>
+      <div class="pcstat" id="pcStat">0 transfers today</div>
+      <button class="btn-ink" id="openRecvBtn"><span data-i="folder"></span>Open photos folder</button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="banner" id="netBanner" hidden><span data-i="alert"></span><div>This PC is not connected to Wi-Fi or a network. Your iPhone can only connect when both are on the same Wi-Fi.</div></div>
+
+    <!-- HOME -->
+    <section class="view on" id="v-home">
+      <div class="card panel">
+        <div class="ph">
+          <div><h2>Send photos to iPhone</h2><div class="sub">Drop photos here, then tap <b>Get from PC</b> on your iPhone.</div></div>
+          <span class="pill" id="connPill"><i class="d"></i><span>Waiting for iPhone</span></span>
+        </div>
+        <div class="drop" data-drop>
+          <span data-i="cloud"></span>
+          <div class="t">Click or drag photos or files here to send</div>
+          <div class="s">They are copied into your “To iPhone” folder. Photos and videos of any size.</div>
+        </div>
+        <div class="rows" id="homeRows"></div>
+        <div class="pfoot">
+          <span id="homeTotal">No transfers yet</span>
+          <button class="btn-ink sm" data-open="recv"><span data-i="download"></span>Open received photos</button>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="ph"><h2>Quick actions</h2><a class="sub" style="cursor:pointer;color:var(--blue);font-weight:600" data-go="about">How it works</a></div>
+        <div class="tools">
+          <button class="tool" id="toolUsb"><span class="ti" style="background:#e8f7ee;color:var(--green)" data-i="cable"></span><div><b>Import all from iPhone</b><span>One click. Copies every new photo by cable and skips old ones.</span></div></button>
+          <button class="tool" data-go="received"><span class="ti" style="background:#e3edff;color:var(--blue)" data-i="down"></span><div><b>Photos from iPhone</b><span>See everything your iPhone sent, newest first.</span></div></button>
+          <button class="tool" data-go="shared"><span class="ti" style="background:#ffedd5;color:var(--orange)" data-i="up"></span><div><b>Photos to iPhone</b><span>What your iPhone can download right now.</span></div></button>
+          <button class="tool" id="toolCopy"><span class="ti" style="background:#f3e8ff;color:#7c3aed" data-i="link"></span><div><b>Copy phone link</b><span>Paste it into Safari if the QR code won't scan.</span></div></button>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="ph"><div><h2>Clipboard</h2><div class="sub">Text from your iPhone lands on this PC’s clipboard. Press Ctrl + V to paste.</div></div><button class="btn-ghost btn-sm" id="clipClear" style="padding:8px 14px"><span data-i="trash"></span>Clear</button></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input id="clipIn" placeholder="Type or paste text to send to your iPhone…" style="flex:1 1 300px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;min-height:46px">
+          <button class="btn-ink sm" id="clipSend"><span data-i="up"></span>Send to iPhone</button>
+        </div>
+        <div class="rows" id="clipRows" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- RECEIVED -->
+    <section class="view" id="v-received">
+      <div class="card panel">
+        <div class="ph">
+          <div><h2>Photos from iPhone</h2><div class="sub" id="recvPath"></div></div>
+          <div style="display:flex;gap:10px"><button class="btn-ghost" data-refresh="recv"><span data-i="refresh"></span>Refresh</button><button class="btn-ink sm" data-open="recv"><span data-i="folder"></span>Open folder</button></div>
+        </div>
+        <div id="recvGrid"></div>
+      </div>
+    </section>
+
+    <!-- SHARED -->
+    <section class="view" id="v-shared">
+      <div class="card panel">
+        <div class="ph">
+          <div><h2>Photos to iPhone</h2><div class="sub" id="sharePath"></div></div>
+          <div style="display:flex;gap:10px"><button class="btn-ghost" data-refresh="share"><span data-i="refresh"></span>Refresh</button><button class="btn-ink sm" data-open="share"><span data-i="folder"></span>Open folder</button></div>
+        </div>
+        <div class="drop" data-drop style="padding:30px"><span data-i="cloud"></span><div class="t">Click or drag photos here</div><div class="s">Your iPhone sees them under “Get from PC”.</div></div>
+        <div class="rows" id="shareRows"></div>
+        <div id="shareGrid" style="margin-top:22px"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="view" id="v-history">
+      <div class="card panel">
+        <div class="ph">
+          <div><h2>History</h2><div class="sub" id="histSub"></div></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="tabs" id="histTabs"><button data-f="all" class="on">All</button><button data-f="in">Received</button><button data-f="out">Sent</button></div>
+            <button class="btn-ghost" id="clearHist"><span data-i="trash"></span>Clear</button>
+          </div>
+        </div>
+        <div class="rows" id="histRows" style="margin-top:0"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-settings">
+      <div class="card panel">
+        <div class="ph"><h2>Settings</h2></div>
+        <div class="setrow"><span class="ft image" data-i="down"></span><div class="tx"><b>Save photos from iPhone into</b><small id="sRecv"></small></div><button class="btn-ghost" data-pick="recv">Change…</button><button class="iconbtn" data-open="recv" title="Open"><span data-i="folder"></span></button></div>
+        <div class="setrow"><span class="ft video" data-i="up"></span><div class="tx"><b>Photos your iPhone can download</b><small id="sShare"></small></div><button class="btn-ghost" data-pick="share">Change…</button><button class="iconbtn" data-open="share" title="Open"><span data-i="folder"></span></button></div>
+        <div class="setrow"><div class="tx"><b>Sort into month folders</b><small>Saves each photo in a folder like “2026-11”, using the date it was taken.</small></div><button class="sw" data-set="sort_by_month"></button></div>
+        <div class="setrow" data-win><div class="tx"><b>Import automatically when the iPhone is plugged in</b><small>When you connect the iPhone with a cable, every new photo and video is copied by itself. Old ones are skipped.</small></div><button class="sw" data-set="auto_import"></button></div>
+        <div class="setrow" data-win><div class="tx"><b>Cable import log</b><small>A record of every cable import. Send it to the developer if an import fails.</small></div><button class="btn-ghost" data-open="log"><span data-i="folder"></span>Open log</button></div>
+        <div class="setrow"><div class="tx"><b>Skip photos already on PC</b><small>If you send the same photo twice, it is not copied again.</small></div><button class="sw" data-set="skip_duplicates"></button></div>
+        <div class="setrow" data-win><div class="tx"><b>Start with Windows</b><small>Runs quietly in the background so your iPhone can connect any time.</small></div><button class="sw" id="swStartup"></button></div>
+        <div class="setrow" data-win><div class="tx"><b>Desktop shortcut</b><small>Adds a PhotoBridge Wifi icon to your Desktop.</small></div><button class="btn-ghost" id="mkShortcut"><span data-i="plus"></span>Create</button></div>
+        <div class="setrow"><div class="tx"><b>iPhone HEIC photos</b><small id="heicNote">Most iPhone photos are HEIC. Choose what to keep on this PC.</small></div>
+          <select id="heicMode" style="border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;background:#fff;min-height:42px">
+            <option value="keep">Keep HEIC (as is)</option><option value="both">Keep HEIC + add a JPG copy</option><option value="jpg">Convert to JPG only</option>
+          </select>
+          <button class="btn-ghost" id="convertAll" title="Make a JPG copy of every HEIC already received">Convert existing</button></div>
+        <div class="setrow"><div class="tx"><b>When my iPhone joins this Wi‑Fi</b><small>Needs the one-time “Auto-copy on Wi‑Fi” setup on the iPhone (PhotoBridge Wifi on iPhone → Auto-copy on Wi‑Fi). The PC checks for new photos and asks you in a pop-up.</small></div>
+          <select id="wifiAuto" style="border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;background:#fff;min-height:42px">
+            <option value="ask">Ask me first (pop-up)</option><option value="always">Copy automatically</option><option value="off">Do nothing</option>
+          </select>
+          <button class="btn-ghost" id="testAsk">Test pop-up</button></div>
+        <div class="setrow"><div class="tx"><b>Send from any iPhone app (Shortcuts)</b><small id="upUrlTxt">Your private upload link, for the Share-button and Back Tap shortcuts. The iPhone shows step-by-step help under “Send from any app”.</small></div><button class="btn-ghost" id="copyUpUrl"><span data-i="copy"></span>Copy link</button></div>
+        <div class="setrow"><div class="tx"><b>New secret link</b><small>Disconnects every phone. Use it if someone else got your link. You will need to scan the QR code again.</small></div><button class="btn-ghost" id="newLink"><span data-i="refresh"></span>Reset link</button></div>
+      </div>
+      <div class="card panel">
+        <div class="ph"><div><h2>Devices</h2><div class="sub">Phones that have connected. Pin the ones you use, block any you don’t know.</div></div></div>
+        <div class="rows" id="devRows" style="margin-top:0"></div>
+      </div>
+    </section>
+
+
+    <!-- CONTACT -->
+    <section class="view" id="v-contact">
+      <div class="card">
+        <div class="about-hero"></div>
+        <div class="about-body">
+          <img class="about-av" src="/developer.jpg" alt="Najam Ul Saqib" style="object-fit:cover">
+          <div class="about-name">Najam Ul Saqib</div>
+          <div class="about-role">Web and App Developer</div>
+          <p class="about-p">Hi, I'm Najam. I build websites and apps that are simple to use and quick to load. I run Being Digital, a web design and SEO agency based in Abbottabad, Pakistan, and work with local businesses and international clients. I made PhotoBridge Wifi for myself because moving photos between my iPhone and PC was slower than it should be. If you have an idea for a website or app, I'd be happy to hear from you.</p>
+          <div class="contacts">
+            <a class="ct" href="https://www.najamulsaqib.com/" target="_blank" rel="noopener"><span class="ti" style="background:#e3edff;color:var(--blue)" data-i="globe"></span><div class="tx"><b>Website</b><small>najamulsaqib.com</small></div></a>
+            <a class="ct" href="https://www.linkedin.com/in/najamulsaqibawan/" target="_blank" rel="noopener"><span class="ti" style="background:#e0f2fe;color:#0a66c2" data-i="linkedin"></span><div class="tx"><b>LinkedIn</b><small>in/najamulsaqibawan</small></div></a>
+            <a class="ct" href="mailto:najamulsaqibawan@gmail.com?subject=Hello%20from%20PhotoBridge%20Wifi"><span class="ti" style="background:#ffedd5;color:var(--orange)" data-i="mail"></span><div class="tx"><b>Email</b><small>najamulsaqibawan@gmail.com</small></div></a>
+          </div>
+        </div>
+      </div>
+      <div class="card panel" style="display:flex;align-items:center;gap:16px">
+        <span class="ft image" data-i="chat" style="width:50px;height:50px"></span>
+        <div style="flex:1"><b style="font-size:16px">Need a website or app?</b><div style="color:var(--muted);margin-top:3px">I design and build websites, web apps and tools like this one. Send me a message and I'll reply within a day.</div></div>
+        <a class="btn-ink sm" style="text-decoration:none" href="mailto:najamulsaqibawan@gmail.com?subject=Project%20enquiry%20(from%20PhotoBridge%20Wifi)"><span data-i="mail"></span>Email me</a>
+      </div>
+    </section>
+
+    <!-- ABOUT (the app) -->
+    <section class="view" id="v-about">
+      <div class="card panel" style="display:flex;gap:26px;align-items:center">
+        <img src="/icon.svg" alt="" style="width:112px;height:112px;flex:none;filter:drop-shadow(0 12px 22px rgba(31,95,255,.3))">
+        <div style="flex:1">
+          <div class="pill" style="margin-bottom:10px">Version 3.0</div>
+          <h2 style="margin:0;font-size:28px">PhotoBridge Wifi</h2>
+          <p style="margin:8px 0 0;color:#374151;font-size:15.5px;line-height:1.6;max-width:640px">Move photos and videos between your iPhone and this PC over your own Wi-Fi. No cloud, no account and nothing to install on the iPhone. Your photos never leave your home network.</p>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="ph"><h2>What it does</h2></div>
+        <div class="feat">
+          <div class="fe"><span class="ti" style="background:#e3edff;color:var(--blue)" data-i="down"></span><b>iPhone to PC</b><span>Pick photos on your iPhone and they land in a folder on this PC, sorted by month.</span></div>
+          <div class="fe"><span class="ti" style="background:#ffedd5;color:var(--orange)" data-i="up"></span><b>PC to iPhone</b><span>Drop photos here. Your iPhone downloads all of them, or only the new ones, in one tap.</span></div>
+          <div class="fe"><span class="ti" style="background:#e8f7ee;color:var(--green)" data-i="cable"></span><b>Import everything</b><span>Connect a cable and copy every new photo from the iPhone with one click.</span></div>
+          <div class="fe"><span class="ti" style="background:#f3e8ff;color:#7c3aed" data-i="shield"></span><b>Private and smart</b><span>Works on Wi-Fi only, skips photos you already have, and keeps the original dates.</span></div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="ph"><h2>How to use it</h2></div>
+        <ol class="steps">
+          <li><b>Open PhotoBridge Wifi on this PC.</b><span>Use the Desktop icon. Keep your PC and iPhone on the same Wi-Fi.</span></li>
+          <li><b>Scan the QR code with your iPhone camera.</b><span>Tap the link that appears. PhotoBridge Wifi opens in Safari.</span></li>
+          <li><b>Add it to your Home Screen.</b><span>In Safari tap Share, then “Add to Home Screen”. Next time it is one tap.</span></li>
+          <li><b>Send photos to the PC.</b><span>Tap “Send to PC” and pick photos. Tip: tap one photo and slide your finger to select many at once.</span></li>
+          <li><b>Get photos from the PC.</b><span>Drop photos on the Home page here. On the iPhone tap “Get all” or “Get new”.</span></li>
+          <li><b>Import everything by cable (optional).</b><span>Connect the iPhone, unlock it, tap “Trust”, then click “Import all from iPhone”.</span></li>
+        </ol>
+      </div>
+
+      <div class="card panel help">
+        <div class="ph"><h2>If something doesn’t work</h2></div>
+        <ul style="padding-left:20px;margin:0;color:#374151">
+          <li><b>iPhone can’t connect:</b> allow PhotoBridge Wifi in the Windows Firewall pop-up (Private networks), and set your Wi-Fi to <b>Private</b> in Windows Settings → Network &amp; internet.</li>
+          <li><b>“Link expired” on the iPhone:</b> scan the QR code again.</li>
+          <li><b>No “Trust” pop-up with the cable:</b> install “Apple Devices” from the Microsoft Store, unlock the iPhone and plug it in again.</li>
+          <li><b>Saving to the Photos app:</b> open a photo, press and hold it, then tap “Save to Photos”. ZIP downloads go to Files → Downloads.</li>
+        </ul>
+        <div style="margin-top:20px;color:var(--muted);font-size:13px">Made by <a href="#contact" data-go="contact" style="color:var(--blue);font-weight:600;text-decoration:none">Najam Ul Saqib</a></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ RIGHT ============ -->
+  <aside class="right">
+    <div class="hero">
+      <span class="tag" id="heroTag">Scan to connect</span>
+      <h3 id="heroTitle">Connect your iPhone</h3>
+      <p id="heroText">Same Wi-Fi, no app to install. Works in Safari.</p>
+      <div class="qrwrap" id="qrWrap">
+        <div class="qr"><img id="qrImg" alt="QR code"></div>
+        <div class="qrsteps"><div><b>1</b>Open Camera</div><div><b>2</b>Point at code</div><div><b>3</b>Tap the link</div></div>
+      </div>
+      <div class="usbbox" id="usbBox" hidden>
+        <div style="display:flex;justify-content:space-between;font-weight:600"><span id="usbTitle">Importing…</span><span id="usbPct"></span></div>
+        <div class="bar"><i id="usbBar"></i></div>
+        <div style="font-size:12.5px;opacity:.85" id="usbText"></div>
+        <a href="#" id="usbHide" style="color:#fff;font-size:12.5px;font-weight:600;display:inline-block;margin-top:8px" hidden>Hide</a>
+      </div>
+      <button class="btn-white" id="heroBtn"><span data-i="copy"></span>Copy link</button>
+    </div>
+
+    <div class="card hist">
+      <h3>History <a data-go="history">See all</a></h3>
+      <div class="statrow">
+        <div class="stat"><small>Received today</small><b id="stIn">0</b></div>
+        <div class="stat"><small>Sent today</small><b id="stOut">0</b></div>
+      </div>
+      <div class="hl" id="sideHist"></div>
+    </div>
+  </aside>
+</div>
+<input type="file" id="filePick" multiple hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------- icons ----------------
+const IC = {
+  swap:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+  down:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  up:'<path d="M12 20V9M7 13.5l5-5 5 5M5 4h14"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  help:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  power:'<path d="M15 4.5h3a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-3M10 16l-4-4 4-4M6 12h10"/>',
+  monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  folder:'<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17z"/>',
+  cloud:'<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5"/><path d="M12 21v-9M8.5 15.5 12 12l3.5 3.5"/>',
+  download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  cable:'<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  pin:'<path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/>',
+  ban:'<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>',
+  trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  alert:'<path d="M12 9v4M12 17h.01M10.3 3.9 2.5 17.5A2 2 0 0 0 4.2 20.5h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  check:'<path d="M5 12.5 10 17l9-10"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  linkedin:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.5v.01M12 17v-3.5a2.5 2.5 0 0 1 5 0V17M12 10.5V17"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+  shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  chat:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+};
+const icon = (n) => `<svg class="i" viewBox="0 0 24 24">${IC[n] || ''}</svg>`;
+document.querySelectorAll('[data-i]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.i)));
+
+// ---------------- helpers ----------------
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => !n ? '0 KB' : n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
+const ext = (n) => (n.split('.').pop() || '').toUpperCase().slice(0, 4);
+const ago = (t) => { const s = Date.now() / 1000 - t; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago'; return new Date(t * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: 'POST', headers: { 'X-PB': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const r = await fetch(path, opt);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+const ftile = (name, type) => `<span class="ft ${type || 'file'}">${esc(ext(name))}</span>`;
+
+// ---------------- navigation ----------------
+function go(v) {
+  if (!document.getElementById('v-' + v)) v = 'home';
+  document.querySelectorAll('.nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  if (v === 'received') loadGrid('recv');
+  if (v === 'shared') loadGrid('share');
+  if (v === 'history') renderHistory();
+  history.replaceState(null, '', '#' + v);
+}
+document.querySelectorAll('.nav a[data-v]').forEach(a => a.onclick = (e) => { e.preventDefault(); go(a.dataset.v); });
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = (e) => { e.preventDefault(); go(b.dataset.go); });
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
+  const r = await api('/pc/api/open', { which: b.dataset.open });
+  if (r && r.url) window.open(r.url, '_blank', 'width=900,height=700');
+});
+document.querySelectorAll('[data-refresh]').forEach(b => b.onclick = () => loadGrid(b.dataset.refresh));
+$('openRecvBtn').onclick = () => api('/pc/api/open', { which: 'recv' });
+
+// ---------------- state polling ----------------
+let S = null;
+async function poll() {
+  try { S = await api('/pc/api/state'); render(); }
+  catch (e) { $('connPill').className = 'pill warn'; $('connPill').lastElementChild.textContent = 'PhotoBridge Wifi stopped'; }
+  setTimeout(poll, 1500);
+}
+let lastUrl = '';
+function render() {
+  const dev = S.devices[0];
+  const pill = $('connPill');
+  pill.className = 'pill ' + (dev ? 'on' : '');
+  pill.lastElementChild.textContent = dev ? `${dev.name} connected` : 'Waiting for iPhone';
+  $('pcDot').classList.toggle('off', !dev);
+  $('pcName').textContent = S.pc;
+  $('pcIp').textContent = S.network_ok ? `Wi-Fi address ${S.ip}` : 'Not on Wi-Fi';
+  $('netBanner').hidden = S.network_ok;
+  const today = S.stats.in_today + S.stats.out_today;
+  $('pcStat').innerHTML = `<b>${today}</b> transfer${today === 1 ? '' : 's'} today`;
+  $('stIn').textContent = S.stats.in_today; $('stOut').textContent = S.stats.out_today;
+  if (S.url !== lastUrl) { lastUrl = S.url; $('qrImg').src = '/pc/qr.svg?t=' + Date.now(); }
+  // settings
+  $('sRecv').textContent = S.receive_dir; $('sShare').textContent = S.share_dir;
+  $('recvPath').textContent = S.receive_dir; $('sharePath').textContent = S.share_dir;
+  document.querySelectorAll('[data-set]').forEach(b => b.classList.toggle('on', !!S.settings[b.dataset.set]));
+  $('swStartup').classList.toggle('on', !!S.startup);
+  document.querySelectorAll('[data-win]').forEach(r => r.hidden = !S.windows);
+  renderHomeRows(); renderSideHist(); renderUsb(); renderClips(); renderDevices();
+  if (document.activeElement !== $('wifiAuto')) $('wifiAuto').value = S.settings.wifi_auto || 'ask';
+  if (document.activeElement !== $('heicMode')) $('heicMode').value = S.settings.heic_mode || 'keep';
+  $('heicMode').disabled = !S.heif_ok; $('convertAll').disabled = !S.heif_ok;
+  if (!S.heif_ok) $('heicNote').textContent = S.packaged ? 'HEIC support is missing. Reinstall PhotoBridge Wifi from the Microsoft Store.' : 'HEIC support is not installed. Start PhotoBridge Wifi with “Start PhotoBridge Wifi.bat” once to add it.';
+  if ($('v-history').classList.contains('on')) renderHistory();
+  if (S.history[0] && S.history[0].t !== lastHistT) {
+    if (lastHistT !== null && $('v-received').classList.contains('on')) loadGrid('recv');
+    lastHistT = S.history[0].t;
+  }
+}
+let lastHistT = null;
+
+function statusCell(h) {
+  return h.dir === 'in'
+    ? `<span class="st ok">${icon('check')}Received</span>`
+    : `<span class="st out">${icon('check')}Sent to ${esc(h.device || 'iPhone')}</span>`;
+}
+function renderHomeRows() {
+  const rows = [];
+  S.active.forEach(a => {
+    const pct = a.size ? Math.round(a.done / a.size * 100) : 0;
+    rows.push(`<div class="row">${ftile(a.name, a.dir === 'in' ? 'image' : 'video')}
+      <div class="nm"><b>${esc(a.name)}</b><div class="mini"><i style="width:${pct}%"></i></div></div>
+      <span class="st busy"><span class="spin"></span>${a.dir === 'in' ? 'Receiving' : 'Sending'} ${pct}%</span>
+      <span class="sz">${fmt(a.size)}</span><span style="width:42px"></span></div>`);
+  });
+  S.history.slice(0, Math.max(0, 4 - S.active.length)).forEach((h, i) => {
+    rows.push(`<div class="row">${ftile(h.name, h.type)}
+      <div class="nm"><b>${esc(h.name)}</b><small>${ago(h.t)}</small></div>
+      ${statusCell(h)}<span class="sz">${fmt(h.size)}</span>
+      <button class="iconbtn" title="Show in folder" onclick="reveal(${i})">${icon('folder')}</button></div>`);
+  });
+  $('homeRows').innerHTML = rows.join('') + (localRows.length ? localRows.map(r => r.html()).join('') : '');
+  $('homeRows').hidden = !rows.length && !localRows.length;
+  const total = S.stats.in_today + S.stats.out_today;
+  $('homeTotal').textContent = S.history.length ? `Today: ${S.stats.in_today} received, ${S.stats.out_today} sent · All time: ${S.stats.in_total + S.stats.out_total} files` : 'No transfers yet';
+}
+function reveal(i) {
+  const h = S.history[i];
+  if (!h || !h.path) return;
+  const which = h.dir === 'in' ? 'recv' : 'share';
+  const root = which === 'recv' ? S.receive_dir : S.share_dir;
+  let rel = h.path.startsWith(root) ? h.path.slice(root.length).replace(/^[\\/]+/, '') : '';
+  api('/pc/api/open', { which, path: rel.replace(/\\/g, '/'), reveal: true });
+}
+function renderSideHist() {
+  const h = S.history.slice(0, 6);
+  $('sideHist').innerHTML = h.length ? h.map(x => `<div class="hi">${ftile(x.name, x.type)}
+    <div class="nm"><b>${esc(x.name)}</b><small>${fmt(x.size)} · ${ago(x.t)}</small></div>
+    <span class="dirb ${x.dir}">${x.dir === 'in' ? 'IN' : 'OUT'}</span></div>`).join('')
+    : '<div class="empty">Transfers will show up here.</div>';
+}
+let histFilter = 'all';
+document.querySelectorAll('#histTabs button').forEach(b => b.onclick = () => {
+  histFilter = b.dataset.f;
+  document.querySelectorAll('#histTabs button').forEach(x => x.classList.toggle('on', x === b));
+  renderHistory();
+});
+function renderHistory() {
+  if (!S) return;
+  const list = S.history.filter(h => histFilter === 'all' || h.dir === histFilter);
+  $('histSub').textContent = `All time: ${S.stats.in_total} received (${fmt(S.stats.in_bytes)}) · ${S.stats.out_total} sent (${fmt(S.stats.out_bytes)})`;
+  $('histRows').innerHTML = list.length ? list.map(h => `<div class="row">${ftile(h.name, h.type)}
+    <div class="nm"><b>${esc(h.name)}</b><small>${new Date(h.t * 1000).toLocaleString()}</small></div>
+    ${statusCell(h)}<span class="sz">${fmt(h.size)}</span><button class="iconbtn" title="Show in folder" onclick="reveal(${S.history.indexOf(h)})">${icon('folder')}</button></div>`).join('')
+    : '<div class="empty">Nothing here yet.</div>';
+}
+$('clearHist').onclick = async () => { if (confirm('Clear the whole transfer history? Your photos are not deleted.')) { await api('/pc/api/clear', {}); toast('History cleared'); } };
+
+// ---------------- photo grids ----------------
+async function loadGrid(which) {
+  const el = $(which === 'recv' ? 'recvGrid' : 'shareGrid');
+  el.innerHTML = '<div class="empty">Loading…</div>';
+  let data;
+  try { data = await api('/pc/api/files?which=' + which); } catch (e) { el.innerHTML = '<div class="empty">Could not load photos.</div>'; return; }
+  if (!data.items.length) { el.innerHTML = `<div class="empty">${which === 'recv' ? 'No photos from your iPhone yet.' : 'This folder is empty. Drop photos above to send them to your iPhone.'}</div>`; return; }
+  const groups = {};
+  data.items.forEach(it => { const k = new Date(it.mtime * 1000).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); (groups[k] = groups[k] || []).push(it); });
+  el.innerHTML = Object.entries(groups).map(([m, items]) => `<div class="monthh">${esc(m)} <span style="color:var(--muted);font-weight:500">· ${items.length}</span></div>
+    <div class="gridp">${items.map(it => `<button class="gp" data-p="${esc(it.path)}">
+      <div class="th">${it.type === 'image' ? `<img loading="lazy" src="/pc/thumb?which=${which}&path=${encodeURIComponent(it.path)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ext',textContent:'${ext(it.name)}'}))">` : (it.type === 'video' ? `<span class="ext">${esc(ext(it.name))}</span><span class="vb">▶ Video</span>` : `<span class="ext">${esc(ext(it.name))}</span><span class="vb">File</span>`)}</div>
+      <div class="cap"><b>${esc(it.name)}</b><small>${fmt(it.size)}</small></div></button>`).join('')}</div>`).join('');
+  el.querySelectorAll('.gp').forEach(b => b.onclick = () => api('/pc/api/open', { which, path: b.dataset.p }));
+}
+
+// ---------------- drag & drop -> To iPhone ----------------
+const localRows = [];
+function addFiles(files) {
+  [...files].forEach(f => {
+    const row = { name: f.name, size: f.size, pct: 0, state: 'busy',
+      html() { return `<div class="row">${ftile(this.name, /\.(mov|mp4|m4v|avi|mkv|3gp)$/i.test(this.name) ? 'video' : 'image')}
+        <div class="nm"><b>${esc(this.name)}</b>${this.state === 'busy' ? `<div class="mini"><i style="width:${this.pct}%"></i></div>` : '<small>Ready on iPhone → Get from PC</small>'}</div>
+        ${this.state === 'busy' ? `<span class="st busy"><span class="spin"></span>Copying ${this.pct}%</span>` : this.state === 'ok' ? `<span class="st ok">${icon('check')}Ready for iPhone</span>` : `<span class="st bad">${icon('x')}Failed</span>`}
+        <span class="sz">${fmt(this.size)}</span><span style="width:42px"></span></div>`; } };
+    localRows.unshift(row);
+    queue.push([f, row]);
+  });
+  if (localRows.length > 8) localRows.length = 8;
+  paintLocal(); pump();
+}
+const queue = []; let pumping = false;
+function paintLocal() {
+  if (S) renderHomeRows();
+  $('shareRows').innerHTML = localRows.map(r => r.html()).join('');
+}
+async function pump() {
+  if (pumping) return; pumping = true;
+  while (queue.length) {
+    const [f, row] = queue.shift();
+    await new Promise(res => {
+      const x = new XMLHttpRequest();
+      x.open('POST', '/pc/api/add');
+      x.setRequestHeader('X-PB', '1');
+      x.setRequestHeader('X-File-Name', encodeURIComponent(f.name));
+      x.upload.onprogress = e => { if (e.lengthComputable) { row.pct = Math.round(e.loaded / e.total * 100); paintLocal(); } };
+      x.onload = () => { row.state = x.status === 200 ? 'ok' : 'bad'; paintLocal(); res(); };
+      x.onerror = () => { row.state = 'bad'; paintLocal(); res(); };
+      x.send(f);
+    });
+  }
+  pumping = false;
+  toast('Photos are ready. On your iPhone tap “Get from PC”.');
+  if ($('v-shared').classList.contains('on')) loadGrid('share');
+  setTimeout(() => { for (let i = localRows.length - 1; i >= 0; i--) if (localRows[i].state === 'ok') localRows.splice(i, 1); paintLocal(); }, 8000);
+}
+document.querySelectorAll('[data-drop]').forEach(z => {
+  z.onclick = () => $('filePick').click();
+  z.ondragover = e => { e.preventDefault(); z.classList.add('over'); };
+  z.ondragleave = () => z.classList.remove('over');
+  z.ondrop = e => { e.preventDefault(); z.classList.remove('over'); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); };
+});
+$('filePick').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+// ---------------- USB import ----------------
+$('toolUsb').onclick = async () => {
+  if (S && !S.windows) return toast('Cable import works on Windows only.');
+  if (S && S.usb.running) return;
+  await api('/pc/api/usb', {});
+  toast('Looking for your iPhone… keep it unlocked.');
+};
+function renderUsb() {
+  const u = S.usb, box = $('usbBox');
+  const show = u.running || (u.finished && (u.error || u.total));
+  box.hidden = !show;
+  $('qrWrap').hidden = !!u.running;
+  if (!show && !u.running && u.cable === 'locked') {
+    box.hidden = true; $('qrWrap').hidden = false;
+    $('heroTag').textContent = 'Cable connected'; $('heroTitle').textContent = 'iPhone connected';
+    $('heroText').textContent = 'Unlock your iPhone and tap “Trust”. The import starts by itself.';
+    heroMode = 'copy'; setHeroBtn(); return;
+  }
+  if (!show) { $('heroTag').textContent = 'Scan to connect'; $('heroTitle').textContent = 'Connect your iPhone'; $('heroText').textContent = 'Same Wi-Fi, no app to install. Works in Safari.'; heroMode = 'copy'; setHeroBtn(); return; }
+  const pct = u.total ? Math.round(u.done / u.total * 100) : 0;
+  $('heroTag').textContent = 'Cable import';
+  if (u.running) {
+    $('heroTitle').textContent = u.auto ? 'iPhone plugged in: importing' : 'Importing from iPhone';
+    $('heroText').textContent = 'Keep the iPhone unlocked and connected.';
+    $('usbTitle').textContent = u.total ? `${u.done} of ${u.total}` : 'Starting…';
+    $('usbPct').textContent = u.total ? pct + '%' : '';
+    $('usbBar').style.width = pct + '%';
+    $('usbText').textContent = `${u.copied} new · ${u.skipped} already on PC${u.failed ? ' · ' + u.failed + ' failed' : ''} — ${u.current || ''}`;
+    heroMode = 'stop';
+    $('usbHide').hidden = true;
+  } else {
+    $('heroTitle').textContent = u.error ? 'Import needs attention' : 'Import finished';
+    $('heroText').textContent = u.error || `${u.copied} new photos copied, ${u.skipped} were already on this PC.`;
+    $('usbTitle').textContent = u.error ? 'Not started' : 'Done'; $('usbPct').textContent = u.error ? '' : '100%';
+    $('usbBar').style.width = u.error ? '0' : '100%';
+    $('usbText').textContent = u.error ? 'Fix the issue above and try again. Details: usb-log.txt in Settings › Open log.' : (u.failed ? u.failed + ' files could not be copied. Click “Import again” to retry them.' : 'Find them in “From iPhone”.');
+    heroMode = 'again';
+    $('usbHide').hidden = false;
+  }
+  setHeroBtn();
+}
+let heroMode = 'copy', heroModeShown = '';
+function setHeroBtn() {
+  if (heroMode === heroModeShown) return; heroModeShown = heroMode;
+  const b = $('heroBtn');
+  b.innerHTML = heroMode === 'stop' ? icon('stop') + 'Stop import' : heroMode === 'again' ? icon('cable') + 'Import again' : icon('copy') + 'Copy link';
+}
+$('heroBtn').onclick = async () => {
+  if (heroMode === 'stop') { await api('/pc/api/usb-stop', {}); toast('Import stopped'); }
+  else if (heroMode === 'again') { await api('/pc/api/usb', {}); }
+  else copyLink();
+};
+$('usbHide').onclick = async (e) => { e.preventDefault(); await api('/pc/api/usb-clear', {}); };
+// ---------------- clipboard ----------------
+let clipSig = '';
+function renderClips() {
+  const sig = JSON.stringify(S.clips.map(c => c.t));
+  if (sig === clipSig) return; clipSig = sig;
+  $('clipRows').innerHTML = S.clips.length ? S.clips.slice(0, 5).map((c, i) => `<div class="row">
+    <span class="ft file">TXT</span>
+    <div class="nm"><b>${esc(c.text)}</b><small>From ${esc(c.from)} · ${ago(c.t)}</small></div>
+    <button class="btn-ghost btn-sm" data-cc="${i}" style="padding:8px 14px"><svg class="i" viewBox="0 0 24 24">${IC.copy}</svg>Copy</button></div>`).join('')
+    : '<div class="empty" style="padding:14px">Nothing yet. On your iPhone tap “Clipboard”.</div>';
+  $('clipRows').querySelectorAll('[data-cc]').forEach(b => b.onclick = () => navigator.clipboard.writeText(S.clips[+b.dataset.cc].text).then(() => toast('Copied. Press Ctrl + V to paste.')));
+}
+$('clipSend').onclick = async () => {
+  const t = $('clipIn').value.trim(); if (!t) return toast('Type or paste something first.');
+  await api('/pc/api/clip', { text: t }); $('clipIn').value = ''; toast('Sent. On your iPhone open “Clipboard” and tap Copy.');
+};
+$('clipIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('clipSend').click(); });
+$('clipClear').onclick = async () => { await api('/pc/api/clip', { clear: true }); clipSig = ''; toast('Clipboard list cleared'); };
+
+// ---------------- devices ----------------
+let devSig = '';
+function renderDevices() {
+  const sig = JSON.stringify(S.device_list.map(d => [d.id, d.name, d.pinned, d.blocked, d.online]));
+  if (sig === devSig) return; devSig = sig;
+  const el = $('devRows');
+  el.innerHTML = S.device_list.length ? S.device_list.map((d, i) => `<div class="row" style="${d.blocked ? 'opacity:.55' : ''}">
+    <span class="ft image" style="position:relative"><svg class="i" viewBox="0 0 24 24">${IC.phone}</svg><i style="position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:${d.online ? 'var(--green)' : '#cbd2e1'}"></i></span>
+    <div class="nm"><b>${esc(d.name)}${d.pinned ? ' 📌' : ''}${d.blocked ? ' · blocked' : ''}</b><small>${esc(d.model)} · ${d.online ? 'online now' : 'last seen ' + ago(d.last)}${d.ip ? ' · ' + esc(d.ip) : ''}</small></div>
+    <button class="iconbtn" title="Rename" data-dv="${i}" data-a="name"><svg class="i" viewBox="0 0 24 24">${IC.pen}</svg></button>
+    <button class="iconbtn" title="${d.pinned ? 'Unpin' : 'Pin to top'}" data-dv="${i}" data-a="pin" style="${d.pinned ? 'color:var(--blue);border-color:var(--blue)' : ''}"><svg class="i" viewBox="0 0 24 24">${IC.pin}</svg></button>
+    <button class="iconbtn" title="${d.blocked ? 'Unblock' : 'Block this device'}" data-dv="${i}" data-a="block" style="${d.blocked ? 'color:var(--red);border-color:var(--red)' : ''}"><svg class="i" viewBox="0 0 24 24">${IC.ban}</svg></button>
+    <button class="iconbtn" title="Forget" data-dv="${i}" data-a="remove"><svg class="i" viewBox="0 0 24 24">${IC.trash}</svg></button></div>`).join('')
+    : '<div class="empty" style="padding:14px">No devices yet. Scan the QR code with your iPhone.</div>';
+  el.querySelectorAll('[data-dv]').forEach(b => b.onclick = async () => {
+    const d = S.device_list[+b.dataset.dv], a = b.dataset.a; let body = { id: d.id };
+    if (a === 'name') { const n = prompt('Name for this device:', d.name); if (!n) return; body.name = n; }
+    if (a === 'pin') body.pinned = !d.pinned;
+    if (a === 'block') { if (!d.blocked && !confirm('Block “' + d.name + '”? It will not be able to connect until you unblock it.')) return; body.blocked = !d.blocked; }
+    if (a === 'remove') { if (!confirm('Forget “' + d.name + '”? It appears again if it connects.')) return; body.remove = true; }
+    await api('/pc/api/device', body); devSig = ''; S = await api('/pc/api/state'); render();
+  });
+}
+
+// ---------------- HEIC + shortcuts link ----------------
+$('heicMode').onchange = async () => { await api('/pc/api/settings', { heic_mode: $('heicMode').value }); toast('Saved'); };
+$('convertAll').onclick = async () => { toast('Converting… this can take a while.'); const r = await api('/pc/api/convert-all', {}); toast(r.ok ? r.converted + ' photos converted to JPG' : r.error); };
+$('wifiAuto').onchange = async () => { await api('/pc/api/settings', { wifi_auto: $('wifiAuto').value }); toast('Saved'); };
+$('testAsk').onclick = async () => { await api('/pc/api/ask-test', {}); toast('A test pop-up should open in the corner of your screen.'); };
+$('copyUpUrl').onclick = () => { if (S) navigator.clipboard.writeText(S.upload_url).then(() => toast('Link copied')); };
+
+function copyLink() { if (!S) return; navigator.clipboard.writeText(S.url).then(() => toast('Link copied. Send it to your iPhone and open it in Safari.')); }
+$('toolCopy').onclick = copyLink;
+
+// ---------------- settings ----------------
+document.querySelectorAll('[data-set]').forEach(b => b.onclick = async () => {
+  const k = b.dataset.set; const v = !b.classList.contains('on');
+  b.classList.toggle('on', v); await api('/pc/api/settings', { [k]: v }); toast('Saved');
+});
+document.querySelectorAll('[data-pick]').forEach(b => b.onclick = async () => {
+  toast('Choose a folder in the window that opened…');
+  const r = await api('/pc/api/pick', { which: b.dataset.pick });
+  if (r.ok) toast('Folder changed'); else if (S && !S.windows) toast('Folder picker works on Windows only.');
+});
+$('swStartup').onclick = async () => {
+  const on = !$('swStartup').classList.contains('on');
+  const r = await api('/pc/api/shortcut', { kind: 'startup', enabled: on });
+  toast(r.ok ? (on ? 'PhotoBridge Wifi will start with Windows' : 'Removed from Windows startup') : 'Could not change: ' + r.error);
+};
+$('mkShortcut').onclick = async () => { const r = await api('/pc/api/shortcut', { kind: 'desktop' }); toast(r.ok ? 'Desktop shortcut created' : 'Could not create shortcut: ' + r.error); };
+$('newLink').onclick = async () => { if (confirm('Make a new secret link? Phones using the old link will need to scan the QR code again.')) { await api('/pc/api/newlink', {}); toast('New link ready — scan the QR code again'); } };
+$('quitLink').onclick = async (e) => {
+  e.preventDefault();
+  if (!confirm('Quit PhotoBridge Wifi? Your iPhone will not be able to connect until you open it again.')) return;
+  await api('/pc/api/quit', {});
+  document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;font-size:18px;color:#6b7280">PhotoBridge Wifi has stopped. You can close this window.</div>';
+};
+
+window.addEventListener('hashchange', () => go(location.hash.slice(1).replace(/[^a-z]/g, '') || 'home'));
+go((location.hash || '#home').slice(1).replace(/[^a-z]/g, '') || 'home');
+poll();
+</script>
+</body>
+</html>

@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PhotoBridge Wifi">
+<meta name="theme-color" content="#e6f1fd">
+<title>PhotoBridge Wifi</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon.png">
+<style>
+:root{--text:#1f2340;--muted:#8b90a7;--line:#eef1f7;--indigo:#5b6cf0;--cyan:#38bdf8;--blue:#4f7cf7;--green:#22c55e;--red:#ef4444;--orange:#f59e0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#e6f1fd}
+body{margin:0;min-height:100vh;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",sans-serif;
+  background:linear-gradient(180deg,#e3f0fd 0%,#eef3fe 45%,#f6f8ff 100%);padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 2px 14px}
+header h1{font-size:19px;font-weight:600;margin:0}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#6b7cff,#4f7cf7);display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px rgba(91,108,240,.35)}
+.pcchip{display:flex;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(60,80,160,.06);max-width:150px}
+.pcchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcchip i{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.pcchip.off i{background:var(--red)}
+.card{background:#fff;border-radius:24px;box-shadow:0 4px 20px rgba(60,80,160,.06)}
+/* storage card */
+.store{display:flex;align-items:center;gap:18px;padding:18px 20px;margin-bottom:18px}
+.ring{position:relative;width:84px;height:84px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:700}
+.store small{color:var(--muted);font-size:13px}
+.store .big{font-size:18px;font-weight:650;margin:4px 0}
+.store a{color:var(--blue);font-weight:600;font-size:14px;text-decoration:none}
+/* big actions */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.act{position:relative;overflow:hidden;border:0;border-radius:24px;padding:22px 14px 16px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:16px;min-height:170px;justify-content:flex-end}
+.act.send{background:linear-gradient(150deg,#6f7ff5,#5463ea);box-shadow:0 10px 24px rgba(84,99,234,.35)}
+.act.recv{background:linear-gradient(150deg,#4fd0fa,#2fb5f1);box-shadow:0 10px 24px rgba(47,181,241,.35)}
+.act:before{content:"";position:absolute;left:-30px;top:-30px;width:120px;height:120px;border-radius:30px;background:rgba(255,255,255,.1);transform:rotate(25deg)}
+.act svg.i{width:34px;height:34px;position:relative}
+.act .lbl{background:#fff;color:var(--text);border-radius:14px;padding:11px 0;width:100%;text-align:center;font-weight:600;font-size:15px;position:relative}
+.act .badge{position:absolute;top:12px;right:12px;background:#fff;color:#2fb5f1;font-size:12px;font-weight:700;border-radius:12px;padding:3px 9px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.chip{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:0;border-radius:16px;padding:14px 8px;font-weight:600;font-size:14px;box-shadow:0 2px 10px rgba(60,80,160,.05)}
+.chip svg.i{width:18px;height:18px;color:var(--indigo)}
+.chip:disabled{opacity:.5}
+h3.sec{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;margin:6px 2px 12px}
+h3.sec a{color:var(--blue);font-size:14px;font-weight:600;text-decoration:none}
+.tip{padding:16px 18px;margin-bottom:22px;display:flex;gap:14px;align-items:flex-start}
+.tip .ti{width:40px;height:40px;border-radius:12px;background:#eef0ff;color:var(--indigo);display:grid;place-items:center;flex:none}
+.tip b{font-size:15px}.tip p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
+.list .it{display:flex;align-items:center;gap:13px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:0}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+.av.sent{background:#eef0ff;color:var(--indigo)}.av.got{background:#e5f7fe;color:#0ea5e9}
+.it .tx{flex:1;min-width:0}
+.it .tx b{display:block;font-weight:600;font-size:15px}
+.it .tx small{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#6b7cff,#4f6cf0);color:#fff;border:0;border-radius:30px;padding:16px 30px;font-weight:600;font-size:16px;box-shadow:0 12px 26px rgba(79,108,240,.45);z-index:5;white-space:nowrap}
+/* screens */
+.screen{position:fixed;inset:0;z-index:10;overflow-y:auto;background:linear-gradient(180deg,#e9f3fe,#f5f8ff);-webkit-overflow-scrolling:touch}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;position:sticky;top:0;background:rgba(236,244,254,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:2}
+.bar h2{font-size:18px;font-weight:600;margin:0}
+.round{width:40px;height:40px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(60,80,160,.08)}
+.round:disabled{opacity:.4}
+/* transfer */
+.tring{position:relative;width:250px;height:250px;margin:26px auto 10px}
+.tring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tring .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tring .ctr small{color:var(--muted);font-size:13px}
+.tring .ctr .pc{font-size:17px;font-weight:600;margin:3px 0 8px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tring .ctr .pct{font-size:44px;font-weight:700;letter-spacing:-1px}
+.tstats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:14px 0 22px}
+.tstats small{color:var(--muted);font-size:13px}
+.tstats b{display:block;font-size:19px;margin-top:4px;font-weight:650}
+.files .it{background:#fff;border-radius:18px;margin-bottom:10px;border:0;box-shadow:0 2px 10px rgba(60,80,160,.04)}
+.fi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:10px;font-weight:800;overflow:hidden}
+.fi.image{background:#e0f2fe;color:#0284c7}.fi.video{background:#fff1e0;color:#ea580c}
+.fst{width:28px;height:28px;flex:none;display:grid;place-items:center}
+.fst .spin{width:22px;height:22px;border-radius:50%;border:2.5px solid #dbe4f5;border-top-color:var(--blue);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ok{color:var(--green)}.bad{color:var(--red)}.skip{color:var(--muted)}
+.okc{width:26px;height:26px;border-radius:50%;border:2px solid var(--green);display:grid;place-items:center;color:var(--green)}
+.okc svg.i{width:15px;height:15px;stroke-width:2.6}
+.badc{width:26px;height:26px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;color:var(--red)}
+.badc svg.i{width:14px;height:14px;stroke-width:2.6}
+.skc{width:26px;height:26px;border-radius:50%;border:2px solid #cbd2e1;display:grid;place-items:center;color:#9aa3b8}
+.skc svg.i{width:15px;height:15px;stroke-width:2.6}
+.done-btn{display:block;width:100%;border:0;border-radius:18px;padding:16px;background:linear-gradient(135deg,#6b7cff,#4f6cf0);color:#fff;font-weight:600;font-size:16px;margin:10px 0 30px}
+.note{text-align:center;color:var(--muted);font-size:13px;margin:0 0 14px}
+/* receive */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{border:0;background:#fff;border-radius:20px;padding:9px 16px;font-weight:600;font-size:14px;white-space:nowrap;color:var(--muted);box-shadow:0 2px 8px rgba(60,80,160,.05)}
+.filters button.on{background:var(--text);color:#fff}
+.crumbs{padding:0 18px 10px;font-size:14px;white-space:nowrap;overflow-x:auto}
+.crumbs a{color:var(--blue);text-decoration:none;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 12px}
+.tile{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#dfe6f3;border:0;padding:0}
+.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tile .vb{position:absolute;left:6px;bottom:6px;color:#fff;font-size:11px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tile .nw{position:absolute;left:6px;top:6px;background:var(--cyan);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px}
+.tile .tk{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.2);display:none}
+.selecting .tile .tk{display:block}
+.tile.sel .tk{background:var(--blue);display:grid;place-items:center}
+.tile.sel .tk:after{content:"";width:9px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.tile.sel img,.tile.sel video{opacity:.7}
+.folder{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text);font-size:12px;padding:6px;text-align:center}
+.folder svg.i{width:32px;height:32px;color:var(--cyan)}
+.folder small{color:var(--muted)}
+.bottombar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;gap:10px;align-items:center;box-shadow:0 -4px 20px rgba(60,80,160,.08);z-index:3}
+.bottombar .grow{flex:1;font-weight:600}
+.pbtn{border:0;border-radius:14px;padding:13px 18px;font-weight:600;font-size:15px;background:linear-gradient(135deg,#6b7cff,#4f6cf0);color:#fff}
+.pbtn:disabled{opacity:.45}
+.sbtn{border:0;border-radius:14px;padding:13px 16px;font-weight:600;font-size:15px;background:#eef1fa;color:var(--text)}
+/* viewer */
+.viewer{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+.viewer .top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#fff;gap:10px}
+.viewer .top .nm{font-size:13px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center}
+.viewer .stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewer .stage img,.viewer .stage video{max-width:100%;max-height:100%;-webkit-touch-callout:default}
+.viewer .bottom{padding:12px 16px calc(16px + env(safe-area-inset-bottom));color:#fff;text-align:center}
+.viewer .bottom small{opacity:.7;font-size:13px;display:block;margin-bottom:12px}
+.wbtn{border:0;border-radius:14px;padding:13px 18px;font-weight:600;background:#fff;color:#111;display:inline-flex;gap:8px;align-items:center;text-decoration:none}
+.xbtn{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:9px 14px;font-weight:600}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-30px);background:#1f2340;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:500;opacity:0;transition:.25s;z-index:40;max-width:90vw;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.offline{background:#fff4e5;color:#9a5b00;border-radius:16px;padding:12px 16px;font-size:14px;margin-bottom:14px}
+
+.devcard{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:22px 0 10px;border:0;width:100%;text-align:left}
+.devcard .av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#5b6cf0,#38bdf8);color:#fff;font-weight:700;font-size:17px}
+.devcard .tx b{display:block;font-size:15px;font-weight:600}.devcard .tx small{color:var(--muted);font-size:13px}
+.devcard .chev{color:#b4bccd;margin-left:auto}
+.ahero{margin:8px 0 0;border-radius:24px 24px 0 0;height:120px;background:radial-gradient(120% 140% at 100% 0%,#7dd3fc 0%,rgba(125,211,252,0) 55%),linear-gradient(150deg,#6f7ff5,#4f6cf0)}
+.abody{background:#fff;border-radius:0 0 24px 24px;padding:0 22px 24px;text-align:center;box-shadow:0 4px 20px rgba(60,80,160,.06);margin-bottom:16px}
+.aav{width:96px;height:96px;border-radius:50%;margin:-48px auto 0;background:linear-gradient(135deg,#5b6cf0,#38bdf8);color:#fff;font-size:32px;font-weight:700;display:grid;place-items:center;border:5px solid #fff;box-shadow:0 8px 20px rgba(84,99,234,.3)}
+.aname{font-size:22px;font-weight:700;margin:12px 0 2px}
+.arole{color:var(--indigo);font-weight:600;font-size:14px}
+.ap{color:#4b5068;font-size:14.5px;line-height:1.65;text-align:left;margin:16px 0 0}
+.crow{display:flex;align-items:center;gap:14px;padding:15px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.crow:last-child{border-bottom:0}
+.crow .ci{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.crow .tx{flex:1;min-width:0}.crow .tx b{display:block;font-size:15px;font-weight:600}
+.crow .tx small{color:var(--muted);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .chev{color:#b4bccd}
+.aver{text-align:center;color:var(--muted);font-size:13px;margin:20px 0 40px;line-height:1.6}
+
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.fcard{padding:16px;display:flex;flex-direction:column;gap:6px}
+.fcard .ci{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:4px}
+.fcard b{font-size:15px}.fcard small{color:var(--muted);font-size:13px;line-height:1.4}
+.msteps{list-style:none;margin:0;padding:0;counter-reset:st}
+.msteps li{position:relative;padding:0 0 18px 52px;counter-increment:st}
+.msteps li:before{content:counter(st);position:absolute;left:0;top:-1px;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#6b7cff,#4f6cf0);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.msteps li:after{content:"";position:absolute;left:16px;top:36px;bottom:2px;width:2px;background:var(--line)}
+.msteps li:last-child{padding-bottom:0}.msteps li:last-child:after{display:none}
+.msteps b{display:block;font-size:15px}.msteps small strong{color:var(--text);font-weight:600}.msteps small{color:var(--muted);font-size:13.5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/icon.svg" alt="" style="width:42px;height:42px;filter:drop-shadow(0 6px 12px rgba(31,95,255,.3))">
+    <h1>PhotoBridge Wifi</h1>
+    <div class="pcchip" id="pcChip"><i></i><span id="pcName">Connecting…</span></div>
+  </header>
+
+  <div class="offline" id="offline" hidden>Can't reach your PC. Check that PhotoBridge Wifi is open on the PC and both are on the same Wi-Fi.</div>
+
+  <div class="card store">
+    <div class="ring" id="diskRing"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" stroke="#edf0f7" stroke-width="10" fill="none"/><circle id="diskArc" cx="42" cy="42" r="34" stroke="url(#g1)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"/><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cf0"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs></svg><b id="diskPct">–</b></div>
+    <div style="min-width:0">
+      <small>Space on your PC</small>
+      <div class="big" id="diskText">Checking…</div>
+      <a href="#" id="viewPc">See photos on PC</a>
+    </div>
+  </div>
+
+  <div class="acts">
+    <label class="act send" for="picker"><span data-i="send"></span><span class="lbl">Send to PC</span></label>
+    <button class="act recv" id="goRecv"><span class="badge" id="newBadge" hidden></span><span data-i="getfile"></span><span class="lbl">Get from PC</span></button>
+  </div>
+  <input type="file" id="picker" multiple accept="image/*,video/*" hidden>
+
+  <div class="chips">
+    <button class="chip" id="dlAll"><span data-i="download"></span><span id="dlAllTx">Get all</span></button>
+    <button class="chip" id="dlNew"><span data-i="sparkle"></span><span id="dlNewTx">Get new</span></button>
+    <label class="chip" for="filePicker"><span data-i="doc"></span>Send files</label>
+    <button class="chip" id="goClip"><span data-i="clip"></span>Clipboard</button>
+  </div>
+  <input type="file" id="filePicker" multiple hidden>
+
+  <div class="card tip" id="tipCard">
+    <span class="ti" data-i="hand"></span>
+    <div><b>Send lots of photos fast</b>
+      <p>In the photo picker, tap one photo and <b>slide your finger</b> across and down. It selects hundreds in seconds. Photos already on your PC are skipped, so picking everything again is safe.</p></div>
+  </div>
+
+  <h3 class="sec">Latest Activities <a href="#" id="clearAct">Clear</a></h3>
+  <div class="card list" id="actList"></div>
+  <div class="card list" style="margin-top:22px">
+    <button class="crow" id="goAuto" style="width:100%;border:0;background:none;text-align:left"><span class="ci" style="background:#e8f7ee;color:#16a34a" data-i="wifi"></span><div class="tx"><b>Auto-copy on Wi‑Fi</b><small>Your PC asks to copy new photos when you get home</small></div><span class="chev" data-i="chev"></span></button>
+    <button class="crow" id="goShortcuts" style="width:100%;border:0;background:none;text-align:left"><span class="ci" style="background:#fff1e0;color:#ea580c" data-i="bolt"></span><div class="tx"><b>Send from any app</b><small>Share button and Back Tap, using Shortcuts</small></div><span class="chev" data-i="chev"></span></button>
+    <button class="crow" id="renameDev" style="width:100%;border:0;background:none;text-align:left"><span class="ci" style="background:#e0f2fe;color:#0284c7" data-i="phone"></span><div class="tx"><b>This iPhone’s name</b><small id="devName">iPhone</small></div><span class="chev" data-i="pen"></span></button>
+    <button class="crow" id="goAboutApp" style="width:100%;border:0;background:none;text-align:left"><span class="ci" style="background:#eef0ff;color:var(--indigo)" data-i="info"></span><div class="tx"><b>About PhotoBridge Wifi</b><small>What it does and how to use it</small></div><span class="chev" data-i="chev"></span></button>
+    <button class="crow" id="goContact" style="width:100%;border:0;background:none;text-align:left"><img src="/developer.jpg" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none"><div class="tx"><b>Contact the developer</b><small>Najam Ul Saqib</small></div><span class="chev" data-i="chev"></span></button>
+  </div>
+</div>
+
+<label class="fab" for="picker" id="fab"><span data-i="send"></span>Send photos to PC</label>
+
+<!-- ============ TRANSFER SCREEN ============ -->
+<div class="screen" id="sTransfer" hidden>
+  <div class="bar"><button class="round" id="tClose"><span data-i="x"></span></button><h2>Transfer Process</h2><span style="width:40px"></span></div>
+  <div class="wrap">
+    <div class="tring">
+      <svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="112" stroke="#e6ebf5" stroke-width="7" fill="none"/><circle id="tArc" cx="125" cy="125" r="112" stroke="url(#g2)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="703.7" stroke-dashoffset="703.7" style="transition:stroke-dashoffset .3s"/><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cf0"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs></svg>
+      <div class="ctr"><small id="tLabel">Sending files to</small><div class="pc" id="tPc">PC</div><div class="pct" id="tPct">0%</div></div>
+    </div>
+    <div class="tstats">
+      <div><small>Sending</small><b id="tCount">0 files</b></div>
+      <div><small>Size</small><b id="tSize">0 MB</b></div>
+      <div><small>Speed</small><b id="tSpeed">–</b></div>
+    </div>
+    <p class="note" id="tNote">Keep this screen open until it finishes.</p>
+    <button class="done-btn" id="tDone" hidden>Done</button>
+    <h3 class="sec">File Details</h3>
+    <div class="files list" id="tFiles"></div>
+  </div>
+</div>
+
+<!-- ============ RECEIVE SCREEN ============ -->
+<div class="screen" id="sRecv" hidden>
+  <div class="bar"><button class="round" id="rBack"><span data-i="back"></span></button><h2>From PC</h2><button class="round" id="rSel"><span data-i="checks"></span></button></div>
+  <div class="filters" id="rFilters"><button data-f="all" class="on">All</button><button data-f="image">Photos</button><button data-f="video">Videos</button><button data-f="file">Files</button><button data-f="new">New</button></div>
+  <div class="crumbs" id="rCrumbs"></div>
+  <div class="grid" id="rGrid"></div>
+  <div class="empty" id="rEmpty" hidden></div>
+  <div style="height:100px"></div>
+  <div class="bottombar" id="rBar">
+    <span class="grow" id="rCount"></span>
+    <button class="sbtn" id="rAll" hidden>All</button>
+    <button class="pbtn" id="rDl">Download all</button>
+  </div>
+</div>
+
+<!-- ============ CONTACT SCREEN ============ -->
+<div class="screen" id="sContact" hidden>
+  <div class="bar"><button class="round" id="cBack"><span data-i="back"></span></button><h2>Contact</h2><span style="width:40px"></span></div>
+  <div class="wrap">
+    <div class="ahero"></div>
+    <div class="abody">
+      <img class="aav" src="/developer.jpg" alt="Najam Ul Saqib" style="object-fit:cover;display:block">
+      <div class="aname">Najam Ul Saqib</div>
+      <div class="arole">Web and App Developer</div>
+      <p class="ap">Hi, I'm Najam. I build websites and apps that are simple to use and quick to load. I run Being Digital, a web design and SEO agency based in Abbottabad, Pakistan, and work with local businesses and international clients. I made PhotoBridge Wifi for myself because moving photos between my iPhone and PC was slower than it should be. If you have an idea for a website or app, I'd be happy to hear from you.</p>
+    </div>
+    <h3 class="sec">Get in touch</h3>
+    <div class="card list">
+      <a class="crow" href="https://www.najamulsaqib.com/" target="_blank" rel="noopener"><span class="ci" style="background:#eef0ff;color:var(--indigo)" data-i="globe"></span><div class="tx"><b>Website</b><small>najamulsaqib.com</small></div><span class="chev" data-i="chev"></span></a>
+      <a class="crow" href="https://www.linkedin.com/in/najamulsaqibawan/" target="_blank" rel="noopener"><span class="ci" style="background:#e0f2fe;color:#0a66c2" data-i="linkedin"></span><div class="tx"><b>LinkedIn</b><small>in/najamulsaqibawan</small></div><span class="chev" data-i="chev"></span></a>
+      <a class="crow" href="mailto:najamulsaqibawan@gmail.com?subject=Hello%20from%20PhotoBridge%20Wifi"><span class="ci" style="background:#fff1e0;color:#ea580c" data-i="mail"></span><div class="tx"><b>Email</b><small>najamulsaqibawan@gmail.com</small></div><span class="chev" data-i="chev"></span></a>
+    </div>
+    <p class="aver">Need a website or app? Send a message and I'll reply within a day.</p>
+  </div>
+</div>
+
+<!-- ============ CLIPBOARD SCREEN ============ -->
+<div class="screen" id="sClip" hidden>
+  <div class="bar"><button class="round" id="clBack"><span data-i="back"></span></button><h2>Clipboard</h2><span style="width:40px"></span></div>
+  <div class="wrap">
+    <h3 class="sec">Send text to PC</h3>
+    <div class="card" style="padding:16px">
+      <textarea id="clipIn" rows="4" placeholder="Paste or type text, a link, a code…" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:16px;resize:vertical;box-sizing:border-box"></textarea>
+      <button class="pbtn" id="clipSend" style="width:100%;margin-top:10px">Send to PC</button>
+      <p class="note" style="margin:10px 0 0">It goes straight onto the PC’s clipboard. Press Ctrl + V on the PC.</p>
+    </div>
+    <h3 class="sec">On the PC right now</h3>
+    <div class="card" style="padding:16px">
+      <div id="pcClip" style="white-space:pre-wrap;word-break:break-word;font-size:15px;max-height:180px;overflow:auto;color:var(--text)">…</div>
+      <div style="display:flex;gap:10px;margin-top:12px"><button class="pbtn" id="pcClipCopy" style="flex:1">Copy</button><button class="sbtn" id="pcClipRefresh">Refresh</button></div>
+    </div>
+    <h3 class="sec">Recent</h3>
+    <div class="card list" id="clipList"></div>
+    <div style="height:40px"></div>
+  </div>
+</div>
+
+<!-- ============ SHORTCUTS SCREEN ============ -->
+<div class="screen" id="sShortcuts" hidden>
+  <div class="bar"><button class="round" id="scBack"><span data-i="back"></span></button><h2>Send from any app</h2><span style="width:40px"></span></div>
+  <div class="wrap">
+    <div class="card" style="padding:18px;margin:8px 0 16px">
+      <b style="font-size:16px">Your PhotoBridge Wifi link</b>
+      <p class="note" style="text-align:left;margin:6px 0 10px">You paste this into the Shortcuts app once. Keep it private.</p>
+      <div id="upUrl" style="font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#f3f6fd;border-radius:12px;padding:12px;word-break:break-all">…</div>
+      <button class="pbtn" id="upCopy" style="width:100%;margin-top:10px">Copy link</button>
+    </div>
+    <h3 class="sec">1. “Send to PC” in the Share button</h3>
+    <div class="card" style="padding:18px 18px 8px">
+      <ol class="msteps">
+        <li><b>Open the Shortcuts app → tap +</b><small>Name it “Send to PC”.</small></li>
+        <li><b>Tap ⓘ (Details) → turn on “Show in Share Sheet”</b><small>Under “Receives”, keep Images, Media and Files.</small></li>
+        <li><b>Add action “Repeat with Each”</b><small>Repeat with each item in “Shortcut Input”.</small></li>
+        <li><b>Inside it, add “Get Contents of URL”</b><small>URL: paste your link. Tap ▸ Show More: Method <strong>POST</strong>, Request Body <strong>File</strong>, File <strong>Repeat Item</strong>.</small></li>
+        <li><b>Done</b><small>Now in Photos, Files or any app: Share → “Send to PC”.</small></li>
+      </ol>
+    </div>
+    <h3 class="sec">2. Double-tap the back of the iPhone</h3>
+    <div class="card" style="padding:18px 18px 8px">
+      <ol class="msteps">
+        <li><b>Make a new shortcut “Send last photos”</b><small>Add “Find Photos” → Sort by <strong>Date Added</strong>, Order <strong>Latest First</strong>, Limit <strong>5</strong>.</small></li>
+        <li><b>Add “Repeat with Each” + “Get Contents of URL”</b><small>Same as above: your link, POST, Request Body File = Repeat Item.</small></li>
+        <li><b>iPhone Settings → Accessibility → Touch → Back Tap</b><small>Double Tap → choose “Send last photos”.</small></li>
+        <li><b>Done</b><small>Double-tap the back of the iPhone and your newest 5 photos go to the PC.</small></li>
+      </ol>
+    </div>
+    <p class="aver">Works when the iPhone and PC are on the same Wi-Fi and PhotoBridge Wifi is open on the PC. The first time, iPhone asks to allow “Local Network”: tap Allow.</p>
+  </div>
+</div>
+
+<!-- ============ AUTO-COPY SCREEN ============ -->
+<div class="screen" id="sAuto" hidden>
+  <div class="bar"><button class="round" id="auBack"><span data-i="back"></span></button><h2>Auto-copy on Wi‑Fi</h2><span style="width:40px"></span></div>
+  <div class="wrap">
+    <div class="card" style="padding:18px;margin:8px 0 16px">
+      <b style="font-size:16px">How it works</b>
+      <p class="note" style="text-align:left;margin:6px 0 0">When this iPhone joins your home Wi‑Fi, it quietly tells your PC the names of your recent photos. If some are new, a pop-up on the PC asks “Copy them?”. Tap Copy and only the new ones come over. You don’t open anything.</p>
+    </div>
+    <div class="card" style="padding:18px;margin:0 0 16px">
+      <b style="font-size:15px">Link A · check</b>
+      <div id="chkUrl" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#f3f6fd;border-radius:12px;padding:10px;word-break:break-all;margin:8px 0">…</div>
+      <button class="pbtn" id="chkCopy" style="width:100%">Copy link A</button>
+      <b style="font-size:15px;display:block;margin-top:16px">Link B · send</b>
+      <div id="upUrl2" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#f3f6fd;border-radius:12px;padding:10px;word-break:break-all;margin:8px 0">…</div>
+      <button class="pbtn" id="upCopy2" style="width:100%">Copy link B</button>
+    </div>
+    <h3 class="sec">1. Make the shortcut</h3>
+    <div class="card" style="padding:18px 18px 8px">
+      <ol class="msteps">
+        <li><b>Shortcuts app → + → name it “PhotoBridge Wifi Auto”</b><small>Add each action below with the search bar at the bottom.</small></li>
+        <li><b>Find Photos</b><small>Tap <strong>Add Filter</strong>: Date Added · is in the last · <strong>30 days</strong>. Sort by <strong>Date Added</strong>, Order <strong>Latest First</strong>, Limit on, <strong>500</strong>.</small></li>
+        <li><b>Get Details of Photos</b><small>Detail: <strong>Name</strong> (of Photos).</small></li>
+        <li><b>Combine Text</b><small>Combine <strong>Name</strong> with <strong>New Lines</strong>.</small></li>
+        <li><b>Get Contents of URL</b><small>URL: paste <strong>Link A</strong>. Show More: Method <strong>POST</strong>, Request Body <strong>File</strong>, File: <strong>Combined Text</strong>.</small></li>
+        <li><b>Set Variable</b><small>Name it <strong>Answer</strong>, value: <strong>Contents of URL</strong>.</small></li>
+        <li><b>If</b><small>Answer · <strong>contains</strong> · <strong>YES|</strong></small></li>
+        <li><b>Inside the If: Repeat with Each</b><small>Repeat with each item in <strong>Photos</strong> (from Find Photos).</small></li>
+        <li><b>Inside the Repeat: Text</b><small>Type <strong>|</strong>, then insert <strong>Repeat Item → Name</strong>, then type <strong>|</strong>. It looks like |Name|.</small></li>
+        <li><b>Inside the Repeat: If</b><small><strong>Answer</strong> · contains · <strong>Text</strong>.</small></li>
+        <li><b>Inside that If: Get Contents of URL</b><small>URL: paste <strong>Link B</strong>, type <strong>&amp;name=</strong>, insert <strong>Repeat Item → Name</strong>. Method <strong>POST</strong>, Request Body <strong>File</strong>, File: <strong>Repeat Item</strong>.</small></li>
+      </ol>
+    </div>
+    <h3 class="sec">2. Run it when you get home</h3>
+    <div class="card" style="padding:18px 18px 8px">
+      <ol class="msteps">
+        <li><b>Shortcuts → Automation → + (New Automation)</b><small>Choose <strong>Wi‑Fi</strong>, pick your home network.</small></li>
+        <li><b>Choose “Run Immediately”</b><small>Turn off “Notify When Run” if you like.</small></li>
+        <li><b>Next → choose “PhotoBridge Wifi Auto”</b><small>Done. Next time you come home, your PC asks.</small></li>
+      </ol>
+    </div>
+    <p class="aver">Test it now: open “PhotoBridge Wifi Auto” and tap ▶. A pop-up should appear on your PC. The first time, iPhone asks to allow Photos and Local Network access: tap Allow. PhotoBridge Wifi must be running on the PC (Settings → Start with Windows).</p>
+  </div>
+</div>
+
+<!-- ============ ABOUT APP SCREEN ============ -->
+<div class="screen" id="sAboutApp" hidden>
+  <div class="bar"><button class="round" id="abBack"><span data-i="back"></span></button><h2>About</h2><span style="width:40px"></span></div>
+  <div class="wrap">
+    <div class="card" style="text-align:center;padding:26px 22px;margin:8px 0 18px">
+      <img src="/icon.svg" alt="" style="width:96px;height:96px;filter:drop-shadow(0 10px 18px rgba(31,95,255,.3))">
+      <div class="aname" style="margin-top:10px">PhotoBridge Wifi</div>
+      <div class="arole">Version 3.0</div>
+      <p class="ap" style="text-align:center">Move photos and videos between this iPhone and your PC over your own Wi-Fi. No cloud, no account, nothing to install. Your photos never leave your home network.</p>
+    </div>
+    <h3 class="sec">What it does</h3>
+    <div class="fgrid">
+      <div class="card fcard"><span class="ci" style="background:#eef0ff;color:var(--indigo)" data-i="send"></span><b>Send to PC</b><small>Photos land in a folder on your PC, sorted by month.</small></div>
+      <div class="card fcard"><span class="ci" style="background:#e0f2fe;color:#0284c7" data-i="download"></span><b>Get from PC</b><small>Download everything, or only new photos, in one tap.</small></div>
+      <div class="card fcard"><span class="ci" style="background:#e8f7ee;color:#16a34a" data-i="checks"></span><b>No duplicates</b><small>Photos already on the PC are skipped.</small></div>
+      <div class="card fcard"><span class="ci" style="background:#fff1e0;color:#ea580c" data-i="shield"></span><b>Private</b><small>Works only on your Wi-Fi. Nothing goes online.</small></div>
+    </div>
+    <h3 class="sec">How to use it</h3>
+    <div class="card" style="padding:20px 18px">
+      <ol class="msteps">
+        <li><b>Open PhotoBridge Wifi on your PC</b><small>Keep the PC and iPhone on the same Wi-Fi.</small></li>
+        <li><b>Scan the QR code</b><small>Use the iPhone Camera and tap the link.</small></li>
+        <li><b>Add to Home Screen</b><small>Safari → Share → Add to Home Screen.</small></li>
+        <li><b>Send to PC</b><small>Pick photos. Tap one and slide your finger to select many.</small></li>
+        <li><b>Get from PC</b><small>Tap “Get all” or “Get new”. Files go to Files → Downloads.</small></li>
+        <li><b>Save to Photos</b><small>Open a photo, press and hold, tap “Save to Photos”.</small></li>
+      </ol>
+    </div>
+    <p class="aver">Made by <a href="#" id="abToContact" style="color:var(--indigo);font-weight:600;text-decoration:none">Najam Ul Saqib</a></p>
+  </div>
+</div>
+
+<!-- ============ VIEWER ============ -->
+<div class="viewer" id="viewer" hidden>
+  <div class="top"><button class="xbtn" id="vClose">Done</button><span class="nm" id="vName"></span><span style="width:60px"></span></div>
+  <div class="stage" id="vStage"></div>
+  <div class="bottom"><small id="vHint"></small><a class="wbtn" id="vDl" href="#"><span data-i="download"></span>Download</a></div>
+</div>
+
+<form id="zipForm" method="post" hidden><input type="hidden" name="paths" id="zipPaths"></form>
+<div class="toast" id="toast"></div>
+
+<script>
+const IC = {
+  swap:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+  send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+  getfile:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>',
+  download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  sparkle:'<path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4-4.9-2.8-4.9 2.8 1.1-5.4-4-3.7 5.4-.6z"/>',
+  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4a1.5 1.5 0 0 1 3 0v8M14 11V6a1.5 1.5 0 0 1 3 0v7.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L3.2 15a1.5 1.5 0 0 1 2.3-1.9L8 15.5"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  checks:'<path d="M3 12.5 7 16.5 15 8M10 15.5l1 1L21 6.5"/>',
+  check:'<path d="M5 12.5 10 17l9-10"/>',
+  folder:'<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  linkedin:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.5v.01M12 17v-3.5a2.5 2.5 0 0 1 5 0V17M12 10.5V17"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+  shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
+  minus:'<path d="M6 12h12"/>',
+};
+const icon = (n) => `<svg class="i" viewBox="0 0 24 24">${IC[n] || ''}</svg>`;
+document.querySelectorAll('[data-i]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.i)));
+
+const K = new URLSearchParams(location.search).get('k') || '';
+const kq = (sep) => K ? sep + 'k=' + encodeURIComponent(K) : '';
+const $ = (id) => document.getElementById(id);
+const enc = encodeURIComponent;
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => !n ? '0 KB' : n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
+const ext = (n) => (n.split('.').pop() || '').toUpperCase().slice(0, 4);
+const isVid = (n) => /\.(mov|mp4|m4v|3gp|avi|mkv)$/i.test(n);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+async function api(path, opts) {
+  const r = await fetch(path + kq(path.includes('?') ? '&' : '?'), opts);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+const show = (id, on) => { $(id).hidden = !on; document.body.style.overflow = (!$('sTransfer').hidden || !$('sRecv').hidden || !$('sContact').hidden || !$('sAboutApp').hidden || !$('sClip').hidden || !$('sShortcuts').hidden || !$('sAuto').hidden || !$('viewer').hidden) ? 'hidden' : ''; };
+
+// ---------------- info / connection ----------------
+let INFO = null, ALL = [];
+const SEEN_KEY = 'pb_seen';
+async function refreshInfo() {
+  try {
+    INFO = await api('/api/info');
+    $('pcName').textContent = INFO.pc; $('pcChip').classList.remove('off'); $('offline').hidden = true;
+    $('tPc').textContent = INFO.pc;
+    if (INFO.device_name) $('devName').textContent = INFO.device_name;
+    if (INFO.disk) {
+      const used = 1 - INFO.disk.free / INFO.disk.total, pct = Math.round(used * 100);
+      $('diskPct').textContent = pct + '%';
+      $('diskArc').style.strokeDashoffset = 213.6 * (1 - used);
+      $('diskText').textContent = `${fmt(INFO.disk.free)} free`;
+    }
+    const all = await api('/api/listall');
+    ALL = all.items;
+    const seen = store.get(SEEN_KEY, 0);
+    const nNew = ALL.filter(i => i.mtime > seen).length;
+    $('dlAllTx').textContent = `Get all (${ALL.length})`;
+    $('dlNewTx').textContent = `Get new (${nNew})`;
+    $('dlAll').disabled = !ALL.length; $('dlNew').disabled = !nNew;
+    $('newBadge').hidden = !nNew; $('newBadge').textContent = nNew + ' new';
+  } catch (e) {
+    $('pcName').textContent = 'PC offline'; $('pcChip').classList.add('off'); $('offline').hidden = false;
+  }
+}
+refreshInfo();
+setInterval(() => { if (document.visibilityState === 'visible') api('/api/ping').then(() => { $('pcChip').classList.remove('off'); $('offline').hidden = true; }).catch(() => { $('pcChip').classList.add('off'); $('offline').hidden = false; }); }, 10000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !busy) refreshInfo(); });
+
+// ---------------- activity log ----------------
+function logAct(kind, count, bytes) {
+  const a = store.get('pb_act', []);
+  a.unshift({ t: Date.now(), kind, count, bytes });
+  store.set('pb_act', a.slice(0, 30));
+  renderAct();
+}
+function renderAct() {
+  const a = store.get('pb_act', []);
+  $('actList').innerHTML = a.length ? a.slice(0, 8).map(x => `<div class="it">
+    <span class="av ${x.kind}">${icon(x.kind === 'sent' ? 'send' : 'download')}</span>
+    <div class="tx"><b>${x.kind === 'sent' ? 'Sent to PC' : 'Downloaded from PC'}</b><small>${x.count} file${x.count === 1 ? '' : 's'}${x.bytes ? ' · ' + fmt(x.bytes) : ''}</small></div>
+    <small style="color:var(--muted)">${when(x.t)}</small></div>`).join('')
+    : '<div class="empty">Nothing yet. Tap <b>Send to PC</b> to start.</div>';
+}
+function when(t) { const s = (Date.now() - t) / 1000; if (s < 60) return 'now'; if (s < 3600) return Math.floor(s / 60) + 'm'; if (s < 86400) return Math.floor(s / 3600) + 'h'; return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
+$('clearAct').onclick = (e) => { e.preventDefault(); store.set('pb_act', []); renderAct(); };
+renderAct();
+
+// ---------------- SEND (iPhone -> PC) ----------------
+let busy = false, stopRequested = false, curXhr = null;
+$('picker').onchange = (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length && !busy) sendFiles(f); };
+$('filePicker').onchange = (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length && !busy) sendFiles(f); };
+
+async function sendFiles(files) {
+  busy = true; stopRequested = false;
+  show('sTransfer', true);
+  $('tDone').hidden = true; $('tNote').hidden = false;
+  $('tLabel').textContent = 'Sending files to';
+  $('tNote').textContent = 'Keep this screen open until it finishes.';
+  const total = files.reduce((a, f) => a + f.size, 0) || 1;
+  $('tCount').textContent = files.length + (files.length === 1 ? ' file' : ' files');
+  $('tSize').textContent = fmt(total);
+  $('tSpeed').textContent = '–';
+  setRing(0);
+  const box = $('tFiles');
+  box.innerHTML = '';
+  const rows = files.map(f => {
+    const d = document.createElement('div');
+    d.className = 'it';
+    d.innerHTML = `<span class="fi ${isVid(f.name) ? 'video' : 'image'}">${esc(ext(f.name))}</span><div class="tx"><b></b><small>${fmt(f.size)}</small></div><span class="fst"><span class="skc">${icon('minus')}</span></span>`;
+    d.querySelector('b').textContent = f.name;
+    box.appendChild(d);
+    return d;
+  });
+  let exists = new Set();
+  try {
+    const r = await api('/api/check', { method: 'POST', body: JSON.stringify(files.map(f => ({ name: f.name, size: f.size }))) });
+    exists = new Set(r.exists);
+  } catch (e) {}
+  let doneBytes = 0, saved = 0, skipped = 0, failed = 0, sentBytes = 0;
+  const t0 = Date.now();
+  const setStatus = (row, kind, text) => {
+    const st = row.querySelector('.fst');
+    st.innerHTML = kind === 'busy' ? '<span class="spin"></span>' : kind === 'ok' ? `<span class="okc">${icon('check')}</span>` : kind === 'skip' ? `<span class="skc">${icon('check')}</span>` : `<span class="badc">${icon('x')}</span>`;
+    if (text) row.querySelector('small').textContent = text;
+  };
+  for (let i = 0; i < files.length; i++) {
+    if (stopRequested) { setStatus(rows[i], 'bad', 'Stopped'); failed++; continue; }
+    const f = files[i];
+    if (exists.has(i)) { setStatus(rows[i], 'skip', fmt(f.size) + ' · already on PC'); skipped++; }
+    else {
+      setStatus(rows[i], 'busy', fmt(f.size) + ' · sending…');
+      if (i > 2) rows[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const res = await upload(f, (loaded) => {
+        setRing((doneBytes + loaded) / total);
+        const secs = (Date.now() - t0) / 1000;
+        if (secs > 0.5) $('tSpeed').textContent = fmt((sentBytes + loaded) / secs) + '/s';
+      });
+      if (res === 'saved') { saved++; sentBytes += f.size; setStatus(rows[i], 'ok', fmt(f.size) + ' · saved'); }
+      else if (res === 'skipped') { skipped++; setStatus(rows[i], 'skip', fmt(f.size) + ' · already on PC'); }
+      else { failed++; setStatus(rows[i], 'bad', fmt(f.size) + ' · failed'); }
+    }
+    doneBytes += f.size; setRing(doneBytes / total);
+  }
+  setRing(1);
+  const secsAll = (Date.now() - t0) / 1000;
+  $('tSpeed').textContent = sentBytes && secsAll > 0 ? fmt(sentBytes / secsAll) + '/s' : '–';
+  $('tLabel').textContent = failed ? 'Finished with problems' : 'All done';
+  $('tPct').textContent = failed ? `${failed} failed` : '✓';
+  $('tNote').textContent = `${saved} sent` + (skipped ? ` · ${skipped} already on PC` : '') + (failed ? ` · ${failed} failed (try them again)` : '');
+  $('tDone').hidden = false;
+  $('sTransfer').scrollTo({ top: 0, behavior: 'smooth' });
+  if (saved) logAct('sent', saved, sentBytes);
+  busy = false;
+}
+function setRing(p) { p = Math.max(0, Math.min(1, p)); $('tArc').style.strokeDashoffset = 703.7 * (1 - p); $('tPct').textContent = Math.round(p * 100) + '%'; }
+function upload(file, onBytes) {
+  return new Promise(resolve => {
+    const x = new XMLHttpRequest(); curXhr = x;
+    x.open('POST', '/api/upload' + kq('?'));
+    x.setRequestHeader('X-File-Name', enc(file.name));
+    x.setRequestHeader('X-File-Mtime', String(file.lastModified || 0));
+    x.upload.onprogress = (e) => { if (e.lengthComputable) onBytes(e.loaded); };
+    x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch (e) {} resolve(x.status === 200 ? (r.status || 'failed') : 'failed'); };
+    x.onerror = x.onabort = () => resolve('failed');
+    x.send(file);
+  });
+}
+$('tClose').onclick = () => {
+  if (busy) { if (!confirm('Stop sending? Files already sent stay on the PC.')) return; stopRequested = true; if (curXhr) curXhr.abort(); return; }
+  show('sTransfer', false); refreshInfo();
+};
+$('tDone').onclick = () => { show('sTransfer', false); refreshInfo(); };
+
+// ---------------- DOWNLOAD (PC -> iPhone) ----------------
+function markSeen() { const newest = ALL.reduce((m, i) => Math.max(m, i.mtime), 0); store.set(SEEN_KEY, Math.max(newest, store.get(SEEN_KEY, 0))); }
+function downloadAll() {
+  if (!ALL.length) return toast('No photos on the PC folder yet.');
+  logAct('got', ALL.length, ALL.reduce((a, i) => a + i.size, 0));
+  location.href = '/api/zipall?dir=' + kq('&');
+  toast('Download started. It goes to the Files app → Downloads. Tap the ZIP to open it.');
+  markSeen(); setTimeout(refreshInfo, 1500);
+}
+function downloadNew() {
+  const seen = store.get(SEEN_KEY, 0);
+  const nw = ALL.filter(i => i.mtime > seen);
+  if (!nw.length) return toast('Nothing new on the PC.');
+  if (nw.length === 1) { location.href = '/media?dl=1&path=' + enc(nw[0].path) + kq('&'); }
+  else location.href = '/api/zipall?since=' + seen + kq('&');
+  logAct('got', nw.length, nw.reduce((a, i) => a + i.size, 0));
+  toast('Download started. Find it in Files → Downloads.');
+  markSeen(); setTimeout(refreshInfo, 1500);
+}
+$('dlAll').onclick = downloadAll;
+$('dlNew').onclick = downloadNew;
+$('viewPc').onclick = (e) => { e.preventDefault(); openRecv(); };
+$('goRecv').onclick = openRecv;
+
+// ---------------- RECEIVE screen ----------------
+let items = [], view = [], curDir = '', filter = 'all', selecting = false, selected = new Set(), seenAtOpen = 0;
+function openRecv() { seenAtOpen = store.get(SEEN_KEY, 0); show('sRecv', true); loadDir(curDir); }
+$('rBack').onclick = () => { if (curDir) { const p = curDir.split('/'); p.pop(); loadDir(p.join('/')); } else { setSel(false); show('sRecv', false); refreshInfo(); } };
+document.querySelectorAll('#rFilters button').forEach(b => b.onclick = () => {
+  filter = b.dataset.f; document.querySelectorAll('#rFilters button').forEach(x => x.classList.toggle('on', x === b)); render();
+});
+async function loadDir(dir) {
+  setSel(false);
+  $('rGrid').innerHTML = ''; $('rEmpty').hidden = false; $('rEmpty').textContent = 'Loading…';
+  let data;
+  try { data = await api('/api/list?dir=' + enc(dir)); } catch (e) { $('rEmpty').textContent = 'Could not load. Is PhotoBridge Wifi open on the PC?'; return; }
+  curDir = data.dir; folders = data.folders; items = data.items;
+  const c = $('rCrumbs'); const parts = curDir ? curDir.split('/') : [];
+  c.innerHTML = parts.length ? `<a href="#" data-d="">PC folder</a>` + parts.map((p, i) => ` › <a href="#" data-d="${esc(parts.slice(0, i + 1).join('/'))}">${esc(p)}</a>`).join('') : '';
+  c.querySelectorAll('a').forEach(a => a.onclick = (e) => { e.preventDefault(); loadDir(a.dataset.d); });
+  render();
+}
+let folders = [];
+function render() {
+  view = (filter === 'new' ? ALL : items).filter(i => filter === 'all' || (filter === 'new' ? i.mtime > seenAtOpen : i.type === filter));
+  const g = $('rGrid'); g.innerHTML = '';
+  if (filter === 'all') folders.forEach(f => {
+    const d = document.createElement('button'); d.className = 'tile folder';
+    d.innerHTML = `${icon('folder')}<span></span><small>${f.count} items</small>`;
+    d.querySelector('span').textContent = f.name; d.onclick = () => loadDir(f.path); g.appendChild(d);
+  });
+  view.forEach((it, idx) => {
+    const d = document.createElement('button'); d.className = 'tile';
+    const isNew = it.mtime > seenAtOpen;
+    if (it.type === 'video') d.innerHTML = `<video muted playsinline preload="metadata"></video><span class="vb">▶ Video</span>`;
+    else if (it.type === 'file') { d.classList.add('folder'); d.innerHTML = `${icon('doc')}<span></span><small>${esc(ext(it.name))} · ${fmt(it.size)}</small>`; d.querySelector('span').textContent = it.name; }
+    else d.innerHTML = `<img loading="lazy" alt="">`;
+    d.insertAdjacentHTML('beforeend', (isNew ? '<span class="nw">NEW</span>' : '') + '<i class="tk"></i>');
+    const m = d.querySelector('img,video');
+    if (m) m.src = (it.type === 'video' ? '/media?path=' : '/thumb?path=') + enc(it.path) + kq('&') + (it.type === 'video' ? '#t=0.1' : '');
+    d.onclick = () => {
+      if (selecting) { selected.has(idx) ? selected.delete(idx) : selected.add(idx); d.classList.toggle('sel', selected.has(idx)); updBar(); }
+      else openViewer(idx);
+    };
+    g.appendChild(d);
+  });
+  $('rEmpty').hidden = !!(view.length || (filter === 'all' && folders.length));
+  $('rEmpty').textContent = filter === 'new' ? 'Nothing new since your last download.' : filter === 'file' ? 'No files here. Drop PDFs or documents into PhotoBridge Wifi on the PC.' : 'No photos here yet. Add some on your PC.';
+  updBar();
+}
+function setSel(on) {
+  selecting = on; selected.clear();
+  $('sRecv').classList.toggle('selecting', on);
+  document.querySelectorAll('#rGrid .tile.sel').forEach(t => t.classList.remove('sel'));
+  updBar();
+}
+$('rSel').onclick = () => setSel(!selecting);
+function updBar() {
+  $('rAll').hidden = !selecting;
+  if (selecting) {
+    $('rCount').textContent = `${selected.size} selected`;
+    $('rDl').textContent = selected.size > 1 ? 'Download ZIP' : 'Download';
+    $('rDl').disabled = !selected.size;
+    $('rAll').textContent = selected.size < view.length ? 'All' : 'None';
+  } else {
+    $('rCount').textContent = `${view.length} item${view.length === 1 ? '' : 's'}`;
+    $('rDl').textContent = filter === 'new' ? 'Download new' : 'Download all';
+    $('rDl').disabled = !view.length;
+  }
+}
+$('rAll').onclick = () => {
+  const all = selected.size < view.length;
+  selected = new Set(all ? view.map((_, i) => i) : []);
+  document.querySelectorAll('#rGrid .tile:not(.folder)').forEach((t, i) => t.classList.toggle('sel', selected.has(i)));
+  updBar();
+};
+$('rDl').onclick = () => {
+  const list = selecting ? [...selected].map(i => view[i]) : view;
+  if (!list.length) return;
+  if (list.length === 1) location.href = '/media?dl=1&path=' + enc(list[0].path) + kq('&');
+  else {
+    $('zipPaths').value = JSON.stringify(list.map(i => i.path));
+    $('zipForm').action = '/api/zip' + kq('?');
+    $('zipForm').submit();
+  }
+  logAct('got', list.length, list.reduce((a, i) => a + i.size, 0));
+  toast(list.length === 1 ? 'Downloading… find it in Files → Downloads.' : 'ZIP download started. Open it in Files → Downloads.');
+  if (!selecting) markSeen();
+  setSel(false);
+};
+
+$('goContact').onclick = () => show('sContact', true);
+$('cBack').onclick = () => show('sContact', false);
+$('goAboutApp').onclick = () => show('sAboutApp', true);
+$('abBack').onclick = () => show('sAboutApp', false);
+$('abToContact').onclick = (e) => { e.preventDefault(); show('sAboutApp', false); show('sContact', true); };
+
+// ---------------- clipboard ----------------
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(() => true, () => fallbackCopy(t));
+  return Promise.resolve(fallbackCopy(t));
+}
+function fallbackCopy(t) {
+  const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); return ok;
+}
+let PCCLIP = '';
+async function loadClip() {
+  try {
+    const r = await api('/api/clip');
+    PCCLIP = r.pc || (r.clips[0] ? r.clips[0].text : '');
+    $('pcClip').textContent = PCCLIP || 'The PC clipboard is empty.';
+    $('clipList').innerHTML = r.clips.length ? r.clips.map((c, i) => `<div class="it"><div class="tx"><b style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.text)}</b><small>From ${esc(c.from)} · ${when(c.t * 1000)}</small></div><button class="sbtn" data-ci="${i}" style="padding:9px 14px">Copy</button></div>`).join('') : '<div class="empty">Nothing yet.</div>';
+    $('clipList').querySelectorAll('[data-ci]').forEach(b => b.onclick = () => copyText(r.clips[+b.dataset.ci].text).then(ok => toast(ok ? 'Copied' : 'Press and hold to copy')));
+  } catch (e) { $('pcClip').textContent = 'Could not reach the PC.'; }
+}
+$('goClip').onclick = () => { show('sClip', true); loadClip(); };
+$('clBack').onclick = () => show('sClip', false);
+$('pcClipRefresh').onclick = loadClip;
+$('pcClipCopy').onclick = () => { if (PCCLIP) copyText(PCCLIP).then(ok => toast(ok ? 'Copied to this iPhone' : 'Press and hold the text to copy it')); };
+$('clipSend').onclick = async () => {
+  const t = $('clipIn').value.trim(); if (!t) return toast('Type or paste something first.');
+  try { await api('/api/clip', { method: 'POST', body: JSON.stringify({ text: t }) }); $('clipIn').value = ''; toast('Sent. Press Ctrl + V on the PC.'); logAct('sent', 1, 0); loadClip(); }
+  catch (e) { toast('Could not reach the PC.'); }
+};
+
+// ---------------- shortcuts guide ----------------
+$('goShortcuts').onclick = () => { $('upUrl').textContent = (INFO && INFO.upload_url) || 'Open PhotoBridge Wifi on the PC first.'; show('sShortcuts', true); };
+$('scBack').onclick = () => show('sShortcuts', false);
+$('upCopy').onclick = () => { if (INFO) copyText(INFO.upload_url).then(ok => toast(ok ? 'Link copied. Paste it in the Shortcuts app.' : 'Press and hold the link to copy it')); };
+
+// ---------------- auto-copy guide ----------------
+$('goAuto').onclick = () => { $('chkUrl').textContent = (INFO && INFO.check_url) || 'Open PhotoBridge Wifi on the PC first.'; $('upUrl2').textContent = (INFO && INFO.upload_url) || ''; show('sAuto', true); };
+$('auBack').onclick = () => show('sAuto', false);
+$('chkCopy').onclick = () => { if (INFO) copyText(INFO.check_url).then(ok => toast(ok ? 'Link A copied' : 'Press and hold the link to copy it')); };
+$('upCopy2').onclick = () => { if (INFO) copyText(INFO.upload_url).then(ok => toast(ok ? 'Link B copied' : 'Press and hold the link to copy it')); };
+
+// ---------------- device name ----------------
+$('renameDev').onclick = async () => {
+  const n = prompt('Name this iPhone (shown on the PC):', $('devName').textContent);
+  if (!n || !n.trim()) return;
+  try { const r = await api('/api/device', { method: 'POST', body: JSON.stringify({ name: n.trim() }) }); $('devName').textContent = r.name; toast('Saved'); } catch (e) {}
+};
+
+// ---------------- viewer ----------------
+let vIdx = 0;
+function openViewer(idx) {
+  vIdx = idx; const it = view[idx];
+  if (it.type === 'file') { location.href = '/media?dl=1&path=' + enc(it.path) + kq('&'); toast('Downloading… open it from Files → Downloads.'); return; } const st = $('vStage'); st.innerHTML = '';
+  const src = '/media?path=' + enc(it.path) + kq('&');
+  let el;
+  if (it.type === 'video') { el = document.createElement('video'); el.controls = true; el.playsInline = true; el.src = src; $('vHint').textContent = 'Tap Download, then in Files tap Share → Save Video.'; }
+  else { el = document.createElement('img'); el.src = src; $('vHint').textContent = 'Press and hold the photo → “Save to Photos”. Swipe for next.'; }
+  st.appendChild(el);
+  $('vName').textContent = `${it.name} · ${fmt(it.size)}`;
+  $('vDl').href = '/media?dl=1&path=' + enc(it.path) + kq('&');
+  show('viewer', true);
+}
+$('vClose').onclick = () => { $('vStage').innerHTML = ''; show('viewer', false); };
+let tx = null;
+$('vStage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+$('vStage').addEventListener('touchend', e => {
+  if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (dx > 60 && vIdx > 0) openViewer(vIdx - 1); else if (dx < -60 && vIdx < view.length - 1) openViewer(vIdx + 1);
+});
+</script>
+</body>
+</html>
