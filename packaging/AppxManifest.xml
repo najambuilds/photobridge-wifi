@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap10 desktop2 rescap">
+
+  <Identity Name="NajamUlSaqib.PhotoBridgeWifi" Publisher="CN=Najam Ul Saqib" Version="3.0.0.0" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>PhotoBridge Wifi</DisplayName>
+    <PublisherDisplayName>Najam Ul Saqib</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Move photos and files between your iPhone and your Windows PC over Wi-Fi or cable.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <!-- The app: opens the dashboard window. -->
+    <Application Id="App" Executable="python\pythonw.exe" EntryPoint="Windows.FullTrustApplication"
+      uap10:Parameters="-I -c &quot;import os,sys,runpy;d=os.path.join(os.path.dirname(os.path.dirname(sys.executable)),'app');sys.path.insert(0,d);os.chdir(d);sys.argv=[os.path.join(d,'app.py')]+sys.argv[1:];runpy.run_path(sys.argv[0],run_name='__main__')&quot;">
+      <uap:VisualElements DisplayName="PhotoBridge Wifi" Description="Move photos between your iPhone and your PC"
+        BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png" ShortName="PhotoBridge Wifi">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo" />
+            <uap:ShowOn Tile="wide310x150Logo" />
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#1f3fd1" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Lets the iPhone reach the PC on the home network without a Windows Firewall pop-up. -->
+        <desktop2:Extension Category="windows.firewallRules">
+          <desktop2:FirewallRules Executable="python\pythonw.exe">
+            <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="all" LocalPortMin="8765" LocalPortMax="8784" />
+          </desktop2:FirewallRules>
+        </desktop2:Extension>
+      </Extensions>
+    </Application>
+
+    <!-- Hidden entry used by "Start with Windows": starts quietly, with no window. -->
+    <Application Id="Background" Executable="python\pythonw.exe" EntryPoint="Windows.FullTrustApplication"
+      uap10:Parameters="-I -c &quot;import os,sys,runpy;d=os.path.join(os.path.dirname(os.path.dirname(sys.executable)),'app');sys.path.insert(0,d);os.chdir(d);sys.argv=[os.path.join(d,'app.py')]+sys.argv[1:];runpy.run_path(sys.argv[0],run_name='__main__')&quot; --background">
+      <uap:VisualElements DisplayName="PhotoBridge Wifi (background)" Description="Starts PhotoBridge Wifi quietly"
+        BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png"
+        AppListEntry="none" />
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClientServer" />
+    <Capability Name="privateNetworkClientServer" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
