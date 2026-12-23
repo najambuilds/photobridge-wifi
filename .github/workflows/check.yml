@@ -1,0 +1,31 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install libraries
+        run: pip install -r requirements.txt
+      - name: Compile all Python files
+        run: python -m compileall -q src packaging
+      - name: Start the server and check it answers
+        shell: python
+        run: |
+          import sys, time, json, urllib.request
+          sys.path.insert(0, "src")
+          from server import PhotoServer, Store
+          s = PhotoServer(Store(), on_quit=lambda: None)
+          s.start(); time.sleep(1)
+          ping = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{s.port}/pc-ping").read())
+          print(ping)
+          assert ping["version"]
+          assert b"PhotoBridge Wifi" in urllib.request.urlopen(f"http://127.0.0.1:{s.port}/desk").read()
+          s.stop()
