@@ -1,0 +1,68 @@
+PhotoBridge Wifi 3.0 - iPhone <-> PC photo transfer over Wi-Fi
+==============================================================
+Made by Najam Ul Saqib - najamulsaqib.com - najamulsaqibawan@gmail.com
+
+NEW IN 3.0
+- New name: PhotoBridge Wifi.
+- Ready for the Microsoft Store (see the separate Store kit).
+- Cable import log now opens inside the app.
+- After updating: Settings -> Start with Windows -> switch it off and on once, and
+  Settings -> Desktop shortcut -> Create, so the shortcuts use the new name.
+
+NEW IN 2.6
+- Auto-copy on Wi-Fi: when your iPhone joins your home Wi-Fi, a pop-up on the PC asks
+  "Copy N new photos?". One-time setup on the iPhone: PhotoBridge Wifi -> Auto-copy on Wi-Fi.
+  PC setting: Settings -> When my iPhone joins this Wi-Fi (Ask / Copy automatically / Off).
+
+NEW IN 2.5
+- Cable import: newest folders first, new folders picked up automatically, re-checks every
+  3 minutes while the iPhone stays plugged in.
+- Send any file (PDFs, documents), not just photos. Files go into "From iPhone\Files".
+- Clipboard: send text/links between iPhone and PC.
+- HEIC to JPG (Settings).
+- Device list: rename, pin, block phones (Settings).
+- Send from any iPhone app with the Share button or Back Tap (iPhone: "Send from any app").
+- Run "Start PhotoBridge Wifi.bat" once after updating, so HEIC support gets installed.
+
+START
+1. Double-click "Start PhotoBridge Wifi.bat" (or install PhotoBridge Wifi from the Microsoft Store).
+   (The first time it downloads two small helpers, takes about a minute.)
+2. The PhotoBridge Wifi window opens. Go to Settings and click "Desktop shortcut -> Create".
+   From now on just use the PhotoBridge Wifi icon on your Desktop.
+   (If you made a shortcut with the old version, create it again to get the new icon.)
+3. First time only: when Windows Firewall asks, tick "Private networks" and click Allow.
+
+CONNECT YOUR IPHONE
+- iPhone on the same Wi-Fi -> open Camera -> point at the QR code -> tap the link.
+- In Safari: Share -> "Add to Home Screen". Next time it is one tap.
+
+IPHONE -> PC
+- Wi-Fi: tap "Send to PC" and pick photos. Tap one photo and slide your finger to
+  select many fast. Photos already on the PC are skipped automatically.
+- ALL photos in one click: connect the iPhone by cable, unlock it, tap "Trust",
+  then click "Import all from iPhone" on the PC. Only new photos are copied.
+- Photos are saved into month folders (e.g. 2026-11) by the date they were taken.
+  You can turn this off in Settings.
+
+PC -> IPHONE
+- Drag photos onto the PhotoBridge Wifi window on the PC.
+- On iPhone: "Get all" or "Get new" (one tap, downloads a ZIP into Files -> Downloads;
+  tap the ZIP to open it). Or open "Get from PC" to pick single photos.
+- Single photo: open it, press and hold -> "Save to Photos".
+
+CLOSING
+- Closing the window does NOT stop PhotoBridge Wifi, so your iPhone can still connect.
+  To stop it completely: "Quit PhotoBridge Wifi" in the left menu.
+- Settings -> "Start with Windows" keeps it always ready.
+
+FOLDERS (change them in Settings)
+- From iPhone:  Pictures\PhotoBridge Wifi\From iPhone
+- To iPhone:    Pictures\PhotoBridge Wifi\To iPhone
+
+PROBLEMS
+- iPhone can't connect: same Wi-Fi? Firewall allowed? Wi-Fi set to Private in
+  Windows Settings -> Network & internet?
+- "Link expired" on iPhone: scan the QR code again.
+- Cable import says no iPhone: unlock the iPhone, tap Trust, and make sure it shows
+  up in File Explorer under "This PC". If it doesn't, install "Apple Devices" from
+  the Microsoft Store.
